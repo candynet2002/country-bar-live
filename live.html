@@ -1,0 +1,642 @@
+<!-- ==================== [ท่อนที่ 1/6 : ฉากร้าน เวที แสงสี และโต๊ะ] ==================== -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Country Bar Live</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0d0704; color: #fff; font-family: Tahoma, sans-serif; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+  #app { position: relative; width: 540px; height: 960px; background: repeating-linear-gradient(90deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 54px), radial-gradient(circle at 50% 45%, #54321b 0%, #2b170a 100%); background-size: auto, cover; background-position: center; border: 3px solid #6d4324; overflow: hidden; transform-origin: center; }
+  
+  #dance-floor { position: absolute; top: 308px; left: 20px; width: 500px; height: 56px; background: rgba(0,0,0,0.22); border-bottom: 1.5px dashed rgba(251, 191, 36, 0.45); border-radius: 0 0 8px 8px; z-index: 2; pointer-events: none; }
+  #wait-zone-label { position: absolute; bottom: 2px; right: 8px; font-size: 8.5px; color: rgba(253, 224, 71, 0.75); letter-spacing: 0.5px; }
+
+  .seat-bulbs-h { position: absolute; left: 14px; width: 512px; height: 12px; background: radial-gradient(circle, #fef08a 3.5px, rgba(251,191,36,0.5) 5.5px, transparent 7.5px); background-size: 24px 12px; pointer-events: none; z-index: 12; animation: twinkle 1.4s infinite alternate; }
+  .seat-bulbs-h.top { top: 366px; border-top: 1.5px solid rgba(40,20,10,0.8); }
+  .seat-bulbs-h.bot { bottom: 8px; border-bottom: 1.5px solid rgba(40,20,10,0.8); }
+  .seat-bulbs-v { position: absolute; top: 372px; width: 12px; height: 572px; background: radial-gradient(circle, #fef08a 3.5px, rgba(251,191,36,0.5) 5.5px, transparent 7.5px); background-size: 12px 24px; pointer-events: none; z-index: 12; animation: twinkle 1.4s infinite alternate-reverse; }
+  .seat-bulbs-v.left { left: 10px; border-left: 1.5px solid rgba(40,20,10,0.8); }
+  .seat-bulbs-v.right { right: 10px; border-right: 1.5px solid rgba(40,20,10,0.8); }
+
+  .side-beam { position: absolute; width: 320px; height: 180px; pointer-events: none; z-index: 18; mix-blend-mode: screen; }
+  .side-beam.sl1 { top: 380px; left: -20px; background: linear-gradient(90deg, rgba(251, 191, 36, 0.22), transparent); clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%); transform-origin: left center; animation: sideSweep1 4.5s infinite alternate ease-in-out; }
+  .side-beam.sr1 { top: 480px; right: -20px; background: linear-gradient(270deg, rgba(56, 189, 248, 0.22), transparent); clip-path: polygon(0 0, 100% 45%, 100% 55%, 0 100%); transform-origin: right center; animation: sideSweep2 5s infinite alternate ease-in-out; }
+  .side-beam.sl2 { top: 640px; left: -20px; background: linear-gradient(90deg, rgba(244, 114, 182, 0.20), transparent); clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%); transform-origin: left center; animation: sideSweep1 5.5s infinite alternate-reverse ease-in-out; }
+  .side-beam.sr2 { top: 740px; right: -20px; background: linear-gradient(270deg, rgba(167, 139, 250, 0.20), transparent); clip-path: polygon(0 0, 100% 45%, 100% 55%, 0 100%); transform-origin: right center; animation: sideSweep2 4.8s infinite alternate-reverse ease-in-out; }
+  @keyframes sideSweep1 { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+  @keyframes sideSweep2 { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
+  .hay { position: absolute; width: 34px; height: 18px; background: repeating-linear-gradient(12deg, #eab308 0 3px, #ca8a04 3px 6px); border: 1.5px solid #854d0e; border-radius: 4px; box-shadow: 3px 4px 8px rgba(0,0,0,0.65); z-index: 3; }
+
+  #stage {
+    position: absolute; top: 12px; left: 16px; width: 508px; height: 295px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.12), rgba(0,0,0,0.45)), url('stage_bg.png') center 52% / cover no-repeat;
+    background-color: #2a1509; border: 2.5px solid #78350f; border-bottom: 10px solid #92400e;
+    border-radius: 8px; box-shadow: 0 12px 28px rgba(0,0,0,0.85); z-index: 3;
+  }
+  .beam { position: absolute; top: 0; width: 100%; height: 11px; background: rgba(38, 19, 8, 0.88); }
+  .bulbs { position: absolute; top: 9px; left: 10px; width: 488px; height: 10px; background: radial-gradient(circle, #fef08a 3px, rgba(251,191,36,0.45) 5px, transparent 7px); background-size: 28px 10px; animation: twinkle 1.5s infinite alternate; }
+  @keyframes twinkle { from { opacity: 0.65; } to { opacity: 1; } }
+
+  .bar-sign {
+    position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+    padding: 4px 22px; background: linear-gradient(180deg, #3b1c0a 0%, #1c0b03 100%);
+    border: 3px solid #d97706; box-shadow: 0 0 0 2px #451a03, 0 0 18px rgba(245, 158, 11, 0.75), inset 0 0 10px rgba(0, 0, 0, 0.8);
+    border-radius: 6px; font-family: 'Rye', Georgia, serif; color: #fde047;
+    font-size: 27px; font-weight: normal; letter-spacing: 3px;
+    text-shadow: 2px 3px 0px #451a03, 0 0 14px #f59e0b; white-space: nowrap; z-index: 2;
+  }
+
+  .light { position: absolute; top: 10px; width: 165px; height: 282px; clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); pointer-events: none; z-index: 4; mix-blend-mode: screen; transform-origin: top center; }
+  .light.l1 { left: 20px; background: linear-gradient(to bottom, rgba(0, 242, 254, 0.34), transparent); animation: sw1 3.2s infinite alternate ease-in-out, colorShift 6s infinite; }
+  .light.l2 { left: 130px; background: linear-gradient(to bottom, rgba(255, 0, 128, 0.34), transparent); animation: sw2 2.8s infinite alternate ease-in-out, colorShift 6s infinite -2s; }
+  .light.r1 { right: 130px; background: linear-gradient(to bottom, rgba(253, 224, 71, 0.34), transparent); animation: sw1 3.5s infinite alternate-reverse ease-in-out, colorShift 6s infinite -4s; }
+  .light.r2 { right: 20px; background: linear-gradient(to bottom, rgba(168, 85, 247, 0.34), transparent); animation: sw2 3s infinite alternate-reverse ease-in-out; }
+  @keyframes sw1 { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+  @keyframes sw2 { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
+  @keyframes colorShift { 0% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(140deg); } 100% { filter: hue-rotate(360deg); } }
+
+  #singer { position: absolute; bottom: 6px; left: 204px; width: 98px; height: 138px; transition: opacity 0.3s; z-index: 5; }
+  .singer-body-sway { transform-origin: 48px 115px; animation: singerSway 1.8s infinite alternate ease-in-out; }
+  @keyframes singerSway { from { transform: rotate(-1.5deg) translateY(0); } to { transform: rotate(1.5deg) translateY(-1px); } }
+  .strum-arm { transform-origin: 31px 53px; animation: strum 0.35s infinite alternate ease-in-out; }
+  @keyframes strum { from { transform: rotate(-8deg); } to { transform: rotate(12deg); } }
+
+  .tbl { position: absolute; width: 90px; height: 84px; z-index: 4; }
+  .tbl-top { position: absolute; top: 15px; left: 18px; width: 54px; height: 54px; border-radius: 50%; background: repeating-radial-gradient(circle at 42% 45%, #7c4d2b 0px, #683e20 3px, #85532f 6px, #5c361b 9px); border: 2px solid #d4a373; box-shadow: 0 5px 10px rgba(0,0,0,0.75); z-index: 3; }
+  .chr { position: absolute; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8c5832, #4a2c18); border: 1.2px solid #d4a373; box-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+  .tower { position: absolute; top: 15px; left: 21px; width: 10px; height: 22px; z-index: 6; }
+  .tower-top { width: 8px; height: 16px; margin: 0 auto; background: linear-gradient(to bottom, #fff 16%, #f59e0b 16%, #b45309 100%); border-radius: 3px 3px 1px 1px; border: 1px solid #fff; }
+  .tower-base { width: 11px; height: 4px; margin: -1px auto 0; background: #18181b; }
+  .plate { position: absolute; width: 10px; height: 10px; background: #f8fafc; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 6.5px; z-index: 4; }
+  .plate.p1 { top: 5px; left: 14px; } .plate.p2 { bottom: 5px; right: 14px; }
+  .bottle { position: absolute; top: 7px; right: 11px; width: 3.5px; height: 10px; background: #15803d; border-top: 2px solid #86efac; z-index: 5; }
+  .ice-bucket { position: absolute; bottom: 7px; left: 11px; width: 7px; height: 6px; background: #cbd5e1; border-top: 2px solid #e0f2fe; z-index: 5; }
+  .glass { position: absolute; width: 3.5px; height: 5px; background: linear-gradient(to bottom, #e0f2fe 35%, #f59e0b 35%); border: 0.7px solid #fff; z-index: 5; }
+  .glass.g1 { top: 17px; left: 6px; } .glass.g2 { top: 21px; right: 6px; }
+  .glass.g3 { bottom: 17px; left: 6px; } .glass.g4 { bottom: 13px; right: 6px; }
+
+
+/* ==================== [ท่อนที่ 2/6 : ลักษณะตัวละคร แอนิเมชัน และเมนู] ==================== */
+  .user { position: absolute; width: 38px; height: 64px; transition: left 1.5s linear, top 1.5s linear; z-index: 15; pointer-events: none; }
+  .u-name { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 8.5px; background: rgba(0,0,0,0.85); color: #fef08a; padding: 1px 5px; border-radius: 5px; white-space: nowrap; }
+  .u-svg { width: 38px; height: 64px; overflow: visible; }
+  .chat-bubble { position: absolute; bottom: 74px; left: 50%; transform: translateX(-50%); background: #fff; color: #18181b; font-size: 10px; font-weight: bold; padding: 3px 7px; border-radius: 9px; border: 1.5px solid #f59e0b; white-space: nowrap; max-width: 135px; overflow: hidden; text-overflow: ellipsis; z-index: 60; }
+
+  .walk .limb-l { transform-origin: 21px 36px; animation: legF 0.28s infinite alternate; }
+  .walk .limb-r { transform-origin: 21px 36px; animation: legB 0.28s infinite alternate; }
+  .walk .arm-l { transform-origin: 21px 23px; animation: armB 0.28s infinite alternate; }
+  .walk .arm-r { transform-origin: 21px 23px; animation: armF 0.28s infinite alternate; }
+
+  .sit .u-svg { transform: translateY(4px); }
+  .sit .legs-group { transform: translateY(-7px) scaleY(0.58); transform-origin: 21px 42px; }
+  .sit .shadow-oval { opacity: 0.25; transform: scale(0.8); transform-origin: 21px 65px; }
+
+  .groove .u-svg { animation: idleGroove 0.65s infinite alternate ease-in-out; transform-origin: 21px 64px; }
+  @keyframes idleGroove { from { transform: rotate(-2.5deg) translateY(0); } to { transform: rotate(2.5deg) translateY(-1.5px); } }
+
+  .dance-f .u-svg { animation: fGracefulSway 0.5s infinite alternate ease-in-out; transform-origin: 21px 64px; }
+  .dance-f .arm-l { transform-origin: 15px 23px; animation: fSoftArmL 0.5s infinite alternate ease-in-out; }
+  .dance-f .arm-r { transform-origin: 27px 23px; animation: fSoftArmR 0.5s infinite alternate ease-in-out; }
+  .dance-f .limb-r { transform-origin: 23px 41px; animation: fSoftStep 0.5s infinite alternate; }
+  @keyframes fGracefulSway { 0% { transform: skewX(-5deg) rotate(-2deg) translateY(0); } 50% { transform: translateY(-2.5px); } 100% { transform: skewX(5deg) rotate(2deg) translateY(0); } }
+  @keyframes fSoftArmL { from { transform: rotate(3deg); } to { transform: rotate(-6deg); } }
+  @keyframes fSoftArmR { from { transform: rotate(6deg); } to { transform: rotate(-3deg); } }
+  @keyframes fSoftStep { from { transform: rotate(0deg); } to { transform: rotate(-8deg) translateY(-1.5px); } }
+
+  .dance-m .u-svg { animation: mBounce 0.38s infinite alternate ease-in-out; transform-origin: 21px 64px; }
+  .dance-m .arm-r { transform-origin: 28px 23px; animation: mOneArmRaise 0.38s infinite alternate ease-in-out; }
+  .dance-m .arm-l { transform-origin: 14px 23px; animation: mRelaxArm 0.38s infinite alternate; }
+  .dance-m .limb-l { transform-origin: 18px 40px; animation: mStompL 0.38s infinite alternate; }
+  .dance-m .limb-r { transform-origin: 24px 40px; animation: mStompR 0.38s infinite alternate; }
+  @keyframes mBounce { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-4px) rotate(3deg); } }
+  @keyframes mOneArmRaise { from { transform: rotate(-115deg); } to { transform: rotate(-145deg); } }
+  @keyframes mRelaxArm { from { transform: rotate(-3deg); } to { transform: rotate(5deg); } }
+  @keyframes mStompL { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+  @keyframes mStompR { from { transform: translateY(-3px); } to { transform: translateY(0); } }
+
+  @keyframes legF { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+  @keyframes legB { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+  @keyframes armF { from { transform: rotate(-15deg); } to { transform: rotate(15deg); } }
+  @keyframes armB { from { transform: rotate(15deg); } to { transform: rotate(-15deg); } }
+  .gift { position: absolute; top: -26px; left: 8px; font-size: 20px; animation: bn 0.4s infinite alternate; z-index: 25; }
+  @keyframes bn { to { transform: translateY(-6px); } }
+  #panel { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.88); padding: 10px; border-radius: 8px; border: 1px solid #666; z-index: 99; width: 205px; font-size: 11.5px; max-height: 95vh; overflow-y: auto; }
+  button { display: block; width: 100%; margin-top: 4px; padding: 5px; background: #b45309; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11.5px; }
+  .divider { border-top: 1px solid #444; margin: 6px 0; }
+</style>
+</head>
+
+
+<!-- ==================== [ท่อนที่ 3/6 : แผงควบคุม ปุ่มกด เวที และนักร้อง] ==================== -->
+<body>
+<div id="panel">
+  <div><strong>🤠 Country Bar (84 ที่นั่ง)</strong></div>
+  <div id="cnt" style="color:#4ade80; margin:3px 0;">ว่าง: 84/84 | คิวรอ: 0</div>
+
+  <div class="divider"></div>
+  <div style="margin-bottom:3px; color:#fde047;">📡 เชื่อมต่อ TikTok Live</div>
+  <input type="text" id="ttUser" placeholder="ใส่ Username (ไม่ต้องมี @)" style="width:93%; padding:4px; border-radius:4px; border:1px solid #666; background:#1e293b; color:#fff; font-size:11px;">
+  <button onclick="connectTT()" style="background:#16a34a;">🔌 เชื่อมต่อห้องไลฟ์</button>
+  <div id="ttStatus" style="font-size:10.5px; color:#94a3b8; margin-top:3px;">สถานะ: รอใส่ชื่อช่อง</div>
+  
+  <div class="divider"></div>
+  <input type="file" id="stageFile" accept="image/*" style="display:none;" onchange="changeBg(this, 'stage')">
+  <input type="file" id="floorFile" accept="image/*" style="display:none;" onchange="changeBg(this, 'app')">
+  <button onclick="document.getElementById('stageFile').click()" style="background:#059669;">🖼️ เลือกภาพฉากเวทีเอง</button>
+  <button onclick="document.getElementById('floorFile').click()" style="background:#0d9488;">🪵 เลือกภาพพื้นร้านเอง</button>
+  <button onclick="toggleSign()" style="background:#64748b;">🏷️ ซ่อน/แสดง ป้าย Country Bar</button>
+  
+  <div class="divider"></div>
+  <button onclick="addMock()">+ เข้าห้อง (1 คน)</button>
+  <button onclick="addBatch(30)">++ เข้า 30 คน (ทดสอบคิว)</button>
+  <button onclick="simChat()" style="background:#0284c7;">💬 จำลองพิมพ์แชต</button>
+  <button onclick="sendGift()" style="background:#db2777;">🎁 ส่งของขวัญหน้าเวที</button>
+  <button onclick="simDance()" style="background:#7c3aed;">💃 ทดสอบเต้นหน้าเวที</button>
+  <button onclick="simLeave()" style="background:#dc2626;">🚪 สุ่มคนลุกออก</button>
+  <button onclick="toggleSinger()" style="background:#475569;">🎸 ซ่อน/แสดง นักร้อง</button>
+  
+  <div class="divider"></div>
+  <button onclick="togglePanel()" style="background:#1e293b; border:1px solid #64748b;">👁️ ซ่อนเมนู (กด H เพื่อเปิด)</button>
+</div>
+
+<div id="app">
+  <div id="dance-floor"><div id="wait-zone-label"></div></div>
+  
+  <div class="seat-bulbs-h top"></div>
+  <div class="seat-bulbs-h bot"></div>
+  <div class="seat-bulbs-v left"></div>
+  <div class="seat-bulbs-v right"></div>
+
+  <div class="side-beam sl1"></div><div class="side-beam sr1"></div>
+  <div class="side-beam sl2"></div><div class="side-beam sr2"></div>
+
+  <div class="hay" style="bottom: 20px; left: 22px;"></div>
+  <div class="hay" style="bottom: 20px; right: 22px;"></div>
+
+  <div id="stage">
+    <div class="beam"></div><div class="bulbs"></div>
+    <div id="bar-sign" class="bar-sign">COUNTRY BAR</div>
+    <div class="light l1"></div><div class="light l2"></div>
+    <div class="light r1"></div><div class="light r2"></div>
+    <div id="singer">
+      <svg viewBox="0 0 96 136" width="98" height="138" style="overflow:visible;">
+        <defs>
+          <radialGradient id="guitarBodyGrad" cx="45%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#f59e0b"/>
+            <stop offset="65%" stop-color="#b45309"/>
+            <stop offset="100%" stop-color="#451a03"/>
+          </radialGradient>
+          <linearGradient id="vestGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#3f1d0b"/>
+            <stop offset="50%" stop-color="#5c2b12"/>
+            <stop offset="100%" stop-color="#291206"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="46" cy="131" rx="22" ry="4" fill="rgba(0,0,0,0.65)"/>
+        <g class="singer-body-sway">
+          <path d="M35,84 L31,122 L39,122 L43,88 Z" fill="#1e3a8a" stroke="#172554" stroke-width="0.8"/>
+          <path d="M51,84 L55,122 L47,122 L43,88 Z" fill="#1e3a8a" stroke="#172554" stroke-width="0.8"/>
+          <path d="M33,102 L38,104 M49,102 L54,104" stroke="#3b82f6" stroke-width="0.6" opacity="0.5"/>
+          <path d="M30,120 L39,120 L39,129 L26,129 Q26,125 30,123 Z" fill="#451a03" stroke="#270e02" stroke-width="0.8"/>
+          <path d="M47,120 L56,120 L60,123 Q60,129 56,129 L47,129 Z" fill="#451a03" stroke="#270e02" stroke-width="0.8"/>
+          <path d="M30,50 Q43,46 56,50 L53,84 L33,84 Z" fill="#991b1b" stroke="#7f1d1d" stroke-width="0.8"/>
+          <path d="M32,50 L39,50 L39,83 L33,83 Z" fill="url(#vestGrad)"/>
+          <path d="M47,50 L54,50 L53,83 L47,83 Z" fill="url(#vestGrad)"/>
+          <rect x="33" y="81" width="20" height="3.5" fill="#270e02"/>
+          <ellipse cx="43" cy="82.7" rx="3.5" ry="2.2" fill="#fbbf24" stroke="#b45309" stroke-width="0.6"/>
+          <path d="M37,48 L43,56 L49,48 Q43,51 37,48 Z" fill="#f59e0b" stroke="#b45309" stroke-width="0.6"/>
+          <rect x="39.5" y="42" width="7" height="7" rx="2" fill="#e5b890"/>
+          <path d="M35,33 C34,25 52,25 51,33 L52,43 L34,43 Z" fill="#291509"/>
+          <path d="M35.5,31 C35.5,24 50.5,24 50.5,31 C50.5,36 48.5,41 43,43.5 C37.5,41 35.5,36 35.5,31 Z" fill="#f5cba7" stroke="#d99b66" stroke-width="0.6"/>
+          <path d="M37.5,31 Q39.5,30 41.2,31" fill="none" stroke="#291509" stroke-width="0.9" stroke-linecap="round"/>
+          <path d="M44.8,31 Q46.5,30 48.5,31" fill="none" stroke="#291509" stroke-width="0.9" stroke-linecap="round"/>
+          <circle cx="39.5" cy="32.5" r="1.1" fill="#18181b"/>
+          <circle cx="46.5" cy="32.5" r="1.1" fill="#18181b"/>
+          <path d="M43,32.5 L42.2,35.8 L43.8,36.2" fill="none" stroke="#c28554" stroke-width="0.8" stroke-linecap="round"/>
+          <ellipse cx="43.2" cy="38.8" rx="2.2" ry="1.4" fill="#7f1d1d"/>
+          <path d="M40.5,40.5 Q43,43 45.5,40.5" fill="none" stroke="#3f2312" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+          <path d="M25,27 Q43,32 61,27 Q59,23 43,24 Q27,23 25,27 Z" fill="#5c2b12" stroke="#291206" stroke-width="0.8"/>
+          <path d="M33,25 C34,15 52,15 53,25 Z" fill="#78350f" stroke="#451a03" stroke-width="0.8"/>
+          <path d="M33.2,23.5 Q43,25 52.8,23.5" fill="none" stroke="#fbbf24" stroke-width="1.3"/>
+          <path d="M54,52 L66,64 L74,58" fill="none" stroke="#991b1b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="74" cy="58" r="2.8" fill="#f5cba7"/>
+          <g transform="rotate(-18 48 68)">
+            <rect x="54" y="65" width="32" height="4.5" fill="#451a03" stroke="#270e02" stroke-width="0.6"/>
+            <line x1="60" y1="65" x2="60" y2="69.5" stroke="#d4d4d8" stroke-width="0.5"/>
+            <line x1="65" y1="65" x2="65" y2="69.5" stroke="#d4d4d8" stroke-width="0.5"/>
+            <line x1="70" y1="65" x2="70" y2="69.5" stroke="#d4d4d8" stroke-width="0.5"/>
+            <line x1="75" y1="65" x2="75" y2="69.5" stroke="#d4d4d8" stroke-width="0.5"/>
+            <line x1="80" y1="65" x2="80" y2="69.5" stroke="#d4d4d8" stroke-width="0.5"/>
+            <path d="M86,64 L93,63.2 L93,71.2 L86,70.5 Z" fill="#270e02"/>
+            <circle cx="88" cy="62.5" r="0.9" fill="#e4e4e7"/><circle cx="90.5" cy="62.5" r="0.9" fill="#e4e4e7"/><circle cx="92.5" cy="62.5" r="0.9" fill="#e4e4e7"/>
+            <circle cx="88" cy="71.8" r="0.9" fill="#e4e4e7"/><circle cx="90.5" cy="71.8" r="0.9" fill="#e4e4e7"/><circle cx="92.5" cy="71.8" r="0.9" fill="#e4e4e7"/>
+            <path d="M28,67.2 C28,56 38,56 43,60.5 C47,57.5 55,58.5 56,67.2 C55,76 47,77 43,74 C38,78.5 28,78.5 28,67.2 Z" fill="url(#guitarBodyGrad)" stroke="#fef08a" stroke-width="0.9"/>
+            <path d="M44,70.5 Q49,75.5 53,71 Q49,69 44,70.5 Z" fill="#270e02" opacity="0.85"/>
+            <circle cx="48" cy="67.2" r="4.8" fill="#18181b" stroke="#fde047" stroke-width="0.9"/>
+            <rect x="34" y="63.5" width="2.5" height="7.5" rx="0.8" fill="#18181b"/>
+            <line x1="35" y1="65.5" x2="86" y2="66" stroke="#f8fafc" stroke-width="0.35" opacity="0.85"/>
+            <line x1="35" y1="67.2" x2="86" y2="67.2" stroke="#f8fafc" stroke-width="0.35" opacity="0.85"/>
+            <line x1="35" y1="69" x2="86" y2="68.5" stroke="#f8fafc" stroke-width="0.35" opacity="0.85"/>
+          </g>
+          <g class="strum-arm">
+            <path d="M31,52 L28,67 L44,68" fill="none" stroke="#991b1b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="45" cy="68" r="2.8" fill="#f5cba7"/>
+          </g>
+        </g>
+        <line x1="65" y1="43" x2="65" y2="131" stroke="#a1a1aa" stroke-width="2.2"/>
+        <path d="M57,131 L65,126 L73,131" fill="none" stroke="#71717a" stroke-width="2"/>
+        <line x1="65" y1="45" x2="52" y2="39" stroke="#d4d4d8" stroke-width="1.8"/>
+        <ellipse cx="50.5" cy="38.5" rx="3.2" ry="2.4" transform="rotate(-20 50.5 38.5)" fill="#e4e4e7" stroke="#52525b" stroke-width="0.8"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+  var app = document.getElementById('app'), seats = [], users = {}, waitQueue = [];
+  var mShirts = ['#1e40af','#065f46','#991b1b','#374151','#b45309','#4338ca','#7c2d12','#0f766e'];
+  var mPants = ['#0f172a','#1e3a8a','#292524','#3f3f46','#451a03'];
+  var mBoots = ['#451a03','#18181b','#78350f','#9a3412'];
+  var fTops = ['#ec4899','#e11d48','#9333ea','#0284c7','#f43f5e','#d97706','#059669','#7c3aed'];
+  var fSkirts = ['#1e293b','#831843','#3b0764','#be123c','#1d4ed8','#0f172a','#701a75'];
+  var fShoes = ['#be123c','#18181b','#d97706','#f8fafc','#701a75'];
+  var hairColors = ['#1c1917','#3f2312','#5c2d16','#78350f','#451a03'], foods = ['🍟','🍗','🍤','🥗','🍢'];
+
+  function resize() { app.style.transform = 'scale(' + (Math.min(window.innerWidth / 540, window.innerHeight / 960) * 0.95) + ')'; }
+  window.onresize = resize; resize();
+
+  function buildTable(tx, ty, idxSeed) {
+    var tbl = document.createElement('div');
+    tbl.className = 'tbl'; tbl.style.left = tx + 'px'; tbl.style.top = ty + 'px';
+    tbl.innerHTML = '<div class="tbl-top"><div class="plate p1">' + foods[idxSeed%5] + '</div><div class="bottle"></div><div class="glass g1"></div><div class="glass g2"></div><div class="tower"><div class="tower-top"></div><div class="tower-base"></div></div><div class="glass g3"></div><div class="glass g4"></div><div class="ice-bucket"></div><div class="plate p2">' + foods[(idxSeed+2)%5] + '</div></div>';
+    
+    var pos = [
+      {x:5, y:9}, {x:2, y:35}, {x:5, y:61},
+      {x:72, y:9}, {x:75, y:35}, {x:72, y:61}
+    ];
+    for (var i = 0; i < 6; i++) {
+      var chr = document.createElement('div');
+      chr.className = 'chr'; chr.style.left = pos[i].x + 'px'; chr.style.top = pos[i].y + 'px';
+      tbl.appendChild(chr);
+      seats.push({ x: tx + pos[i].x - 12, y: ty + pos[i].y - 44, uid: null });
+    }
+    app.appendChild(tbl);
+  }
+
+  for (var r = 0; r < 5; r++) {
+    buildTable(88, 392 + (r * 105), r);
+    buildTable(362, 392 + (r * 105), r + 5);
+  }
+  for (var m = 0; m < 4; m++) {
+    buildTable(225, 425 + (m * 112), m + 10);
+  }
+
+  function updateCnt() {
+    var free = seats.filter(function(s){ return !s.uid; }).length;
+    document.getElementById('cnt').innerText = 'ว่าง: ' + free + '/84 | คิวรอ: ' + waitQueue.length;
+  }
+
+  function createHumanSVG(uid, isFemale, pic) {
+    var clipId = 'clip_' + uid;
+    var slenderFacePath = "M14.8,9.5 C14.8,4.2 27.2,4.2 27.2,9.5 C27.2,13.2 25.4,16.5 22.4,18.2 Q21,19 19.6,18.2 C16.6,16.5 14.8,13.2 14.8,9.5 Z";
+
+    if (isFemale) {
+      var hairC = '#09090b'; // ผมสีดำสนิท
+      var topC = fTops[Math.floor(Math.random() * fTops.length)];
+      var botC = fSkirts[Math.floor(Math.random() * fSkirts.length)];
+      var shoeC = fShoes[Math.floor(Math.random() * fShoes.length)];
+      var hs = Math.floor(Math.random() * 3);
+      var outfitStyle = Math.floor(Math.random() * 3);
+
+      // ทรงผมผู้หญิงสีดำสนิท 3 สไตล์
+      var bh = hs === 0 
+        ? '<path d="M13,10 C11,2 31,2 29,10 L31.5,33 Q21,36 10.5,33 Z" fill="' + hairC + '"/>' 
+        : (hs === 1 
+          ? '<path d="M13,10 C11,2 31,2 29,10 Q33.5,19 30.5,27 Q26,32 21,30 Q16,32 11.5,27 Q8.5,19 13,10 Z" fill="' + hairC + '"/>' 
+          : '<circle cx="26.5" cy="8.5" r="4.2" fill="' + hairC + '"/><path d="M26.5,8.5 Q32.5,16 29.5,26 Q25.5,22 24.5,12 Z" fill="' + hairC + '"/><path d="M14,10 C14,3 28,3 28,10 Z" fill="' + hairC + '"/>');
+
+      // ชุดผู้หญิง 3 สไตล์ (เอวคอด สะโพกผาย)
+      var outfitSVG = '';
+      if (outfitStyle === 0) {
+        outfitSVG = '<path d="M15,22 Q21,23.5 27,22 C27.2,25.5 24.5,28.5 23.8,31.2 L18.2,31.2 C17.5,28.5 14.8,25.5 15,22 Z" fill="' + topC + '"/>' +
+                    '<path d="M18.2,31.2 L23.8,31.2 C27.2,34.5 28.2,38.5 27.2,42.5 Q21,43.8 14.8,42.5 C13.8,38.5 14.8,34.5 18.2,31.2 Z" fill="' + botC + '"/>';
+      } else if (outfitStyle === 1) {
+        outfitSVG = '<path d="M15,22 Q21,24 27,22 C27.2,25.5 24.5,28.5 23.8,31.2 C27.2,34.5 28.2,39 27,43 Q21,44.5 15,43 C13.8,39 14.8,34.5 18.2,31.2 C17.5,28.5 14.8,25.5 15,22 Z" fill="' + topC + '"/>' +
+                    '<path d="M18.2,30.8 L23.8,30.8 L24,32.2 L18,32.2 Z" fill="#fbbf24"/>';
+      } else {
+        outfitSVG = '<path d="M15,22 Q21,23.5 27,22 C27,25 25,27.5 24.2,29.5 L17.8,29.5 C17,27.5 15,25 15,22 Z" fill="' + topC + '"/>' +
+                    '<rect x="18" y="29.5" width="6" height="1.8" fill="#f5cba7"/>' +
+                    '<path d="M18,31.2 L24,31.2 C27.2,34.5 27.8,38.5 26.8,42 L15.2,42 C14.2,38.5 14.8,34.5 18,31.2 Z" fill="' + botC + '"/>';
+      }
+
+      var legsAndShoes = '<g class="legs-group">' +
+        '<g class="limb-l"><path d="M17.2,41.5 L19.8,41.5 L19.2,60.5 L17.6,60.5 Z" fill="#f5cba7"/><path d="M17.4,60 L19.5,60 L20.1,64.8 L16.5,64.8 L16.5,63.2 L17.4,62.5 Z" fill="' + shoeC + '"/></g>' +
+        '<g class="limb-r"><path d="M22.2,41.5 L24.8,41.5 L24.4,60.5 L22.8,60.5 Z" fill="#f5cba7"/><path d="M22.5,60 L24.6,60 L25.5,64.8 L21.9,64.8 L21.9,63.2 L22.5,62.5 Z" fill="' + shoeC + '"/></g>' +
+      '</g>';
+
+      // ใบหน้าผู้หญิงแต่งหน้า: คิ้วโก่งเรียว, ตาโตมีขนตา, ปัดแก้มอมชมพู, ปากสีแดงสด
+      var makeupFace = 
+        '<path d="' + slenderFacePath + '" fill="#fde2c4" stroke="#fbbf24" stroke-width="0.7"/>' +
+        // ปัดแก้มชมพูระเรื่อ
+        '<ellipse cx="17.2" cy="13.2" rx="1.5" ry="0.9" fill="#fb7185" opacity="0.45"/>' +
+        '<ellipse cx="24.8" cy="13.2" rx="1.5" ry="0.9" fill="#fb7185" opacity="0.45"/>' +
+        // คิ้วเรียวสวยสีดำ
+        '<path d="M16.5,9.6 Q18.2,8.7 19.8,9.5" fill="none" stroke="#09090b" stroke-width="0.65" stroke-linecap="round"/>' +
+        '<path d="M22.2,9.5 Q23.8,8.7 25.5,9.6" fill="none" stroke="#09090b" stroke-width="0.65" stroke-linecap="round"/>' +
+        // ดวงตาคู่สวย + กรีดอายไลเนอร์เล็กน้อย
+        '<ellipse cx="18.3" cy="11.1" rx="1.1" ry="0.85" fill="#18181b"/>' +
+        '<circle cx="18.6" cy="10.8" r="0.3" fill="#ffffff"/>' +
+        '<path d="M16.9,10.8 L17.4,11.1" stroke="#09090b" stroke-width="0.55" stroke-linecap="round"/>' +
+        '<ellipse cx="23.7" cy="11.1" rx="1.1" ry="0.85" fill="#18181b"/>' +
+        '<circle cx="24.0" cy="10.8" r="0.3" fill="#ffffff"/>' +
+        '<path d="M25.1,10.8 L24.6,11.1" stroke="#09090b" stroke-width="0.55" stroke-linecap="round"/>' +
+        // จมูกเรียวเล็ก
+        '<path d="M21,11.5 L20.7,13.1 L21.2,13.2" fill="none" stroke="#d99b66" stroke-width="0.5" stroke-linecap="round"/>' +
+        // ริมฝีปากสีแดงสดอวบอิ่ม
+        '<path d="M19.3,15.3 Q20.3,14.6 21,15.1 Q21.7,14.6 22.7,15.3 Q21,16.8 19.3,15.3 Z" fill="#dc2626"/>' +
+        '<path d="M19.6,15.3 Q21,15.6 22.4,15.3" fill="none" stroke="#991b1b" stroke-width="0.35"/>';
+
+      // ถ้ามีรูปโปรไฟล์ TikTok จริงให้แสดงรูปโปรไฟล์ แต่ถ้าไม่มี (หรือเป็นตัวละครในร้าน) ให้ใช้ใบหน้าแต่งหน้าสวยคม
+      var faceContent = pic 
+        ? '<path d="' + slenderFacePath + '" fill="#fde2c4" stroke="#fbbf24" stroke-width="0.85"/><image href="' + pic + '" x="14.5" y="4" width="13" height="15" clip-path="url(#' + clipId + ')" preserveAspectRatio="xMidYMid slice"/>'
+        : makeupFace;
+
+      return '<svg class="u-svg" viewBox="0 0 42 68"><defs><clipPath id="' + clipId + '"><path d="' + slenderFacePath + '"/></clipPath></defs>' +
+        '<ellipse class="shadow-oval" cx="21" cy="65.5" rx="8.5" ry="2.2" fill="rgba(0,0,0,0.5)"/>' + bh + legsAndShoes +
+        '<path class="arm-l" d="M15,22.5 Q12,30 13.5,38" fill="none" stroke="#fde2c4" stroke-width="2.3" stroke-linecap="round"/>' +
+        '<path class="arm-r" d="M27,22.5 Q30,30 28.5,38" fill="none" stroke="#fde2c4" stroke-width="2.3" stroke-linecap="round"/>' +
+        '<rect x="19.5" y="18" width="3" height="4.5" fill="#ecc9a8"/>' + outfitSVG + faceContent +
+        '<path d="M14.8,9.5 C15.2,4 26.8,4 27.2,9.5 C25,6.2 21,6.2 19,8.8 C17.5,6.8 15.8,7.8 14.8,9.5 Z" fill="' + hairC + '"/></svg>';
+    } else {
+      // ส่วนของตัวละครผู้ชาย (คงเดิม)
+      var mHairC = hairColors[Math.floor(Math.random() * hairColors.length)];
+      var faceUrl = pic || ('https://dicebear.com' + uid + '&backgroundColor=f5cba7');
+      var shC = mShirts[Math.floor(Math.random() * mShirts.length)];
+      var ptC = mPants[Math.floor(Math.random() * mPants.length)];
+      var bootC = mBoots[Math.floor(Math.random() * mBoots.length)];
+      var mStyle = Math.floor(Math.random() * 2);
+
+      var mOutfit = mStyle === 0
+        ? '<path d="M14.2,22 Q21,20.5 27.8,22 L26.5,40.5 L15.5,40.5 Z" fill="' + shC + '"/><path d="M18.5,21.5 L21,25 L23.5,21.5" fill="none" stroke="#fff" stroke-width="1"/>'
+        : '<path d="M14.2,22 Q21,20.5 27.8,22 L26.5,40.5 L15.5,40.5 Z" fill="' + shC + '"/><rect x="19.2" y="21.5" width="3.6" height="19" fill="#f8fafc"/>';
+
+      return '<svg class="u-svg" viewBox="0 0 42 68"><defs><clipPath id="' + clipId + '"><path d="' + slenderFacePath + '"/></clipPath></defs>' +
+        '<ellipse class="shadow-oval" cx="21" cy="65.5" rx="9.2" ry="2.2" fill="rgba(0,0,0,0.5)"/>' +
+        '<g class="legs-group">' +
+          '<g class="limb-l"><rect x="16.2" y="40" width="4" height="21" rx="1.2" fill="' + ptC + '"/><path d="M16,60.5 L20.2,60.5 L20.2,64.8 L15.2,64.8 L15.5,63 Z" fill="' + bootC + '"/></g>' +
+          '<g class="limb-r"><rect x="21.8" y="40" width="4" height="21" rx="1.2" fill="' + ptC + '"/><path d="M21.8,60.5 L26,60.5 L26.8,64.8 L21.8,64.8 L21.8,63 Z" fill="' + bootC + '"/></g>' +
+        '</g>' +
+        '<g class="arm-l"><rect x="12" y="22" width="3.2" height="16" rx="1.5" fill="#f5cba7"/><rect x="12" y="22" width="3.2" height="7" rx="1" fill="' + shC + '"/></g>' +
+        '<g class="arm-r"><rect x="26.8" y="22" width="3.2" height="16" rx="1.5" fill="#f5cba7"/><rect x="26.8" y="22" width="3.2" height="7" rx="1" fill="' + shC + '"/></g>' +
+        '<rect x="19.2" y="18" width="3.6" height="4.5" fill="#e5b890"/>' + mOutfit +
+        '<path d="' + slenderFacePath + '" fill="#f5cba7" stroke="#38bdf8" stroke-width="0.85"/>' +
+        '<image href="' + faceUrl + '" x="14.5" y="4" width="13" height="15" clip-path="url(#' + clipId + ')" preserveAspectRatio="xMidYMid slice"/>' +
+        '<path d="M14.8,9.2 C15.2,3.5 26.8,3.5 27.2,9.2 C25,6.2 17,6.2 14.8,9.2 Z" fill="' + mHairC + '"/></svg>';
+    }
+  }
+
+// ==================== [จบ ท่อนที่ 4/6] ===================== -->
+
+
+
+
+  function changeBg(input, targetId) {
+    if (input.files && input.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var el = document.getElementById(targetId);
+        if (targetId === 'stage') {
+          el.style.background = "linear-gradient(to bottom, rgba(0,0,0,0.12), rgba(0,0,0,0.45)), url('" + e.target.result + "') center / cover no-repeat";
+        } else {
+          el.style.background = "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.35)), url('" + e.target.result + "') center / cover no-repeat";
+        }
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+
+  function togglePanel() {
+    var p = document.getElementById('panel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'h' || e.key === 'H') togglePanel();
+  });
+  function toggleSign() {
+    var s = document.getElementById('bar-sign');
+    s.style.display = s.style.display === 'none' ? 'block' : 'none';
+  }
+
+  // รายการพิกัดจุดยืนกระจายตามทางเดิน ริมผนัง และพื้นที่ว่างทั่วร้าน
+  var standingSpots = [
+    // โซนทางเดินริมผนังซ้าย
+    {x: 34, y: 395}, {x: 42, y: 455}, {x: 30, y: 515}, {x: 44, y: 575},
+    {x: 32, y: 635}, {x: 40, y: 695}, {x: 30, y: 755}, {x: 42, y: 815},
+    // โซนทางเดินริมผนังขวา
+    {x: 472, y: 395}, {x: 465, y: 455}, {x: 475, y: 515}, {x: 462, y: 575},
+    {x: 474, y: 635}, {x: 465, y: 695}, {x: 475, y: 755}, {x: 464, y: 815},
+    // โซนช่องทางเดินระหว่างโต๊ะแถวซ้ายกับแถวกลาง
+    {x: 182, y: 410}, {x: 185, y: 480}, {x: 180, y: 550}, {x: 186, y: 620},
+    {x: 182, y: 690}, {x: 185, y: 760}, {x: 180, y: 830},
+    // โซนช่องทางเดินระหว่างโต๊ะแถวกลางกับแถวขวา
+    {x: 320, y: 410}, {x: 316, y: 480}, {x: 322, y: 550}, {x: 318, y: 620},
+    {x: 320, y: 690}, {x: 316, y: 760}, {x: 322, y: 830},
+    // โซนฟลอร์หน้าเวที (ยืนกระจายแบบไม่เข้าแถวตรง)
+    {x: 65, y: 305}, {x: 135, y: 312}, {x: 205, y: 304}, {x: 275, y: 314},
+    {x: 345, y: 306}, {x: 415, y: 312}, {x: 455, y: 302},
+    // โซนด้านหลังร้านใกล้ทางเข้า
+    {x: 115, y: 895}, {x: 175, y: 900}, {x: 335, y: 900}, {x: 395, y: 895}
+  ];
+
+  function repositionWaitQueue() {
+    for (var i = 0; i < waitQueue.length; i++) {
+      var u = users[waitQueue[i]];
+      if (u && !u.busy && !u.standPos) {
+        // สุ่มเลือกจุดยืนว่างๆ ในร้าน พร้อมขยับซ้าย-ขวาเล็กน้อยให้ดูเป็นธรรมชาติ
+        var spot = standingSpots[Math.floor(Math.random() * standingSpots.length)];
+        u.standPos = {
+          x: spot.x + (Math.random() * 14 - 7),
+          y: spot.y + (Math.random() * 10 - 5)
+        };
+        u.el.className = 'user walk';
+        u.el.style.left = u.standPos.x + 'px';
+        u.el.style.top = u.standPos.y + 'px';
+        (function(elRef) {
+          setTimeout(function() {
+            if (elRef.className === 'user walk') elRef.className = 'user groove';
+          }, 1550);
+        })(u.el);
+      }
+    }
+    updateCnt();
+  }
+
+  function assignSeatToUser(uid, seatIdx) {
+    var u = users[uid]; if (!u) return;
+    seats[seatIdx].uid = uid; u.seatIdx = seatIdx; u.status = 'seated'; u.joinedAt = Date.now(); u.hasDanced = false;
+    u.el.className = 'user walk'; u.el.style.left = seats[seatIdx].x + 'px'; u.el.style.top = seats[seatIdx].y + 'px';
+    setTimeout(function() { if (users[uid] && !users[uid].busy && users[uid].status === 'seated') u.el.className = 'user sit'; }, 1550);
+    updateCnt();
+  }
+
+  function joinRoom(uid, name, pic) {
+    if (users[uid]) return;
+    var empty = []; for (var i = 0; i < seats.length; i++) if (!seats[i].uid) empty.push(i);
+    var isFemale = Math.random() > 0.45;
+    var el = document.createElement('div');
+    el.className = 'user walk'; el.style.left = '252px'; el.style.top = '910px';
+    el.innerHTML = '<div class="u-name">' + name + '</div>' + createHumanSVG(uid, isFemale, pic);
+    app.appendChild(el);
+    users[uid] = { el: el, seatIdx: -1, busy: false, status: 'waiting', joinedAt: Date.now(), hasDanced: false, isFemale: isFemale, standPos: null };
+    if (empty.length > 0) setTimeout(function() { assignSeatToUser(uid, empty[Math.floor(Math.random() * empty.length)]); }, 50);
+    else { waitQueue.push(uid); setTimeout(repositionWaitQueue, 50); }
+  }
+
+  function leaveRoom(uid) {
+    var u = users[uid]; if (!u) return;
+    var freedSeat = u.seatIdx;
+    if (u.status === 'waiting') { waitQueue = waitQueue.filter(function(id) { return id !== uid; }); repositionWaitQueue(); }
+    u.el.remove(); delete users[uid];
+    if (freedSeat !== -1) {
+      seats[freedSeat].uid = null;
+      if (waitQueue.length > 0) { var nextUid = waitQueue.shift(); repositionWaitQueue(); assignSeatToUser(nextUid, freedSeat); }
+    }
+    updateCnt();
+  }
+
+  function showChat(uid, name, pic, text) {
+    if (!users[uid]) joinRoom(uid, name, pic);
+    var u = users[uid]; if (!u) return;
+    var old = u.el.querySelector('.chat-bubble'); if (old) old.remove();
+    var bubble = document.createElement('div'); bubble.className = 'chat-bubble'; bubble.innerText = text;
+    u.el.appendChild(bubble);
+    setTimeout(function() { if (bubble.parentNode) bubble.remove(); }, 5000);
+  }
+
+  function triggerStageDance(uid) {
+    var u = users[uid]; if (!u || u.busy || u.status !== 'seated') return;
+    u.busy = true; u.hasDanced = true;
+
+    // สุ่ม 50/50: true = ลุกขึ้นเต้นข้างโต๊ะตัวเอง | false = เดินออกไปเต้นหน้าเวที
+    var danceAtTable = Math.random() < 0.5;
+
+    if (danceAtTable) {
+      // --- แบบที่ 1: ลุกขึ้นยืนเต้นข้างเก้าอี้/โต๊ะของตัวเอง ---
+      u.el.style.zIndex = 30;
+      // ขยับตัวออกจากเก้าอี้เล็กน้อยให้ดูเหมือนยืนขึ้นข้างโต๊ะ
+      u.el.style.top = (seats[u.seatIdx].y - 6) + 'px';
+      u.el.className = 'user ' + (u.isFemale ? 'dance-f' : 'dance-m');
+
+      // เต้นครบ 3 นาที (180,000 ms) แล้วนั่งลงที่เดิม
+      setTimeout(function() {
+        if (!users[uid]) return;
+        u.el.style.top = seats[u.seatIdx].y + 'px';
+        u.el.className = 'user sit';
+        u.el.style.zIndex = 15;
+        u.busy = false;
+      }, 180000);
+
+    } else {
+      // --- แบบที่ 2: เดินออกไปเต้นหน้าเวที ---
+      u.el.className = 'user walk'; u.el.style.zIndex = 55;
+      u.el.style.left = (120 + Math.random() * 270) + 'px'; u.el.style.top = '300px';
+      setTimeout(function() { if (users[uid]) u.el.className = 'user ' + (u.isFemale ? 'dance-f' : 'dance-m'); }, 1500);
+      setTimeout(function() {
+        if (!users[uid]) return;
+        u.el.className = 'user walk'; u.el.style.left = seats[u.seatIdx].x + 'px'; u.el.style.top = seats[u.seatIdx].y + 'px';
+        setTimeout(function() { if (users[uid]) { u.el.className = 'user sit'; u.el.style.zIndex = 15; u.busy = false; } }, 1500);
+      }, 180000);
+    }
+  }
+
+
+  setInterval(function() {
+    var now = Date.now(), keys = Object.keys(users);
+    for (var i = 0; i < keys.length; i++) {
+      var u = users[keys[i]];
+      if (u.status === 'seated' && !u.busy && !u.hasDanced && (now - u.joinedAt >= 600000)) triggerStageDance(keys[i]);
+    }
+  }, 10000);
+
+  function giveGift(uid, name, pic, icon) {
+    if (!users[uid]) joinRoom(uid, name, pic);
+    var u = users[uid]; if (!u || u.busy) return;
+    u.busy = true;
+    var g = document.createElement('div'); g.className = 'gift'; g.innerText = icon || '🌹';
+    u.el.appendChild(g); u.el.className = 'user walk'; u.el.style.zIndex = 50;
+    u.el.style.left = (140 + Math.random() * 230) + 'px'; u.el.style.top = '298px';
+    setTimeout(function() { u.el.className = 'user'; }, 1500);
+    setTimeout(function() {
+      g.remove(); u.el.className = 'user walk';
+      if (u.seatIdx !== -1) {
+        u.el.style.left = seats[u.seatIdx].x + 'px'; u.el.style.top = seats[u.seatIdx].y + 'px';
+        setTimeout(function() { u.el.className = 'user sit'; u.el.style.zIndex = 15; u.busy = false; }, 1500);
+      } else {
+        u.busy = false; repositionWaitQueue();
+      }
+    }, 4500);
+  }
+//-- ==================== [จบ ท่อนที่ 5/6] ==================== -->
+
+
+//-- ==================== [ท่อนที่ 6/6 : เชื่อมต่อ TikTok Live และปุ่มจำลอง] ==================== -->
+  var ws = null;
+  function initWS() {
+    try {
+      // เชื่อมต่อ WebSocket อัตโนมัติทั้งแบบออนไลน์ (wss://) และในเครื่อง (ws://)
+      var protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+      ws = new WebSocket(protocol + window.location.host);
+      
+      ws.onopen = function() {
+        var saved = localStorage.getItem('cowboy_tt_user');
+        if (saved) {
+          document.getElementById('ttUser').value = saved;
+          connectTT();
+        }
+      };
+      ws.onmessage = function(e) {
+        var m = JSON.parse(e.data);
+        if (m.event === 'status') {
+          var st = document.getElementById('ttStatus');
+          st.innerText = m.data.msg;
+          st.style.color = m.data.color;
+        }
+        if (m.event === 'member') joinRoom(m.data.uniqueId, m.data.nickname, m.data.profilePictureUrl);
+        if (m.event === 'chat') showChat(m.data.uniqueId, m.data.nickname, m.data.profilePictureUrl, m.data.comment);
+        if (m.event === 'gift' && (m.data.giftType !== 1 || m.data.repeatEnd)) giveGift(m.data.uniqueId, m.data.nickname, m.data.profilePictureUrl, '💐');
+        if (m.event === 'roomUser' && m.data.leaveUser) leaveRoom(m.data.leaveUser.uniqueId);
+      };
+    } catch(e) {}
+  }
+
+
+  function connectTT() {
+    var u = document.getElementById('ttUser').value.trim();
+    if (!u) return alert('กรุณาพิมพ์ Username TikTok ก่อนครับ');
+    localStorage.setItem('cowboy_tt_user', u);
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ action: 'connect', username: u }));
+    } else {
+      alert('กรุณารันคำสั่ง node server.js ในหน้าต่างสีดำก่อนครับ');
+    }
+  }
+  initWS();
+
+  var n = 1;
+  function addMock() { joinRoom('u' + n, 'ลูกค้า_' + n, ''); n++; }
+  function addBatch(c) { for (var i = 0; i < c; i++) setTimeout(addMock, i * 120); }
+  function simChat() { var k = Object.keys(users); if (!k.length) { addMock(); setTimeout(simChat, 300); return; } showChat(k[Math.floor(Math.random()*k.length)], '', '', 'เพลงเพราะมากครับ 🎸'); }
+  function sendGift() { var k = Object.keys(users); if (!k.length) { addMock(); setTimeout(sendGift, 300); return; } giveGift(k[Math.floor(Math.random()*k.length)], '', '', '🌹'); }
+  function simDance() { var s = Object.keys(users).filter(function(id){ return users[id].status === 'seated' && !users[id].busy; }); if (s.length) triggerStageDance(s[Math.floor(Math.random()*s.length)]); }
+  function simLeave() { var s = Object.keys(users).filter(function(id){ return users[id].status === 'seated' && !users[id].busy; }); if (s.length) leaveRoom(s[Math.floor(Math.random()*s.length)]); }
+  function toggleSinger() { var s = document.getElementById('singer'); s.style.opacity = s.style.opacity === '0' ? '1' : '0'; }
+  for (var j = 0; j < 8; j++) setTimeout(addMock, j * 220);
+</script>
+</body>
+</html>
+
+
