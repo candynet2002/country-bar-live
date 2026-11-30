@@ -565,17 +565,52 @@
     else { waitQueue.push(uid); setTimeout(repositionWaitQueue, 50); }
   }
 
+  // ฟังก์ชันสั่งให้ตัวละครเดินออกจากร้านทางประตู (252, 910) และคืนเก้าอี้ว่างให้คนรอคิว
   function leaveRoom(uid) {
-    var u = users[uid]; if (!u) return;
-    var freedSeat = u.seatIdx;
-    if (u.status === 'waiting') { waitQueue = waitQueue.filter(function(id) { return id !== uid; }); repositionWaitQueue(); }
-    u.el.remove(); delete users[uid];
-    if (freedSeat !== -1) {
-      seats[freedSeat].uid = null;
-      if (waitQueue.length > 0) { var nextUid = waitQueue.shift(); repositionWaitQueue(); assignSeatToUser(nextUid, freedSeat); }
+    var u = users[uid];
+    if (!u || u.leaving) return;
+    u.leaving = true;
+
+    // ยกเลิกตัวจับเวลาเต้นทั้งหมด
+    if (u.danceTimer) { clearTimeout(u.danceTimer); u.danceTimer = null; }
+    if (u.danceWalkTimer) { clearTimeout(u.danceWalkTimer); u.danceWalkTimer = null; }
+
+    // 1. คืนสถานะเก้าอี้ให้ว่าง (ใช้ .uid = null ให้ตรงกับ joinRoom ของคุณ)
+    var freedSeatIdx = u.seatIdx;
+    if (freedSeatIdx !== -1 && seats[freedSeatIdx]) {
+      seats[freedSeatIdx].uid = null;
+      u.seatIdx = -1;
     }
-    updateCnt();
+
+    // 2. ลบออกจากแถวยืนรอคิว (เผื่อเป็นคนที่ยืนรออยู่แล้วกดออก)
+    if (typeof waitQueue !== 'undefined') {
+      var qIdx = waitQueue.indexOf(uid);
+      if (qIdx !== -1) waitQueue.splice(qIdx, 1);
+    }
+
+    // 3. สั่งเดินออกไปที่ประตูร้านด้านล่าง (left: 252px, top: 910px) แล้วลบตัวละครทิ้ง
+    u.el.className = 'user walk';
+    u.el.style.zIndex = 60;
+    u.el.style.left = '252px';
+    u.el.style.top = '910px';
+
+    setTimeout(function() {
+      if (u.el && u.el.parentNode) u.el.remove();
+      delete users[uid];
+
+      // 4. ถ้ามีเก้าอี้ว่างลง และมีลูกค้ายืนรอคิวอยู่ -> พาคิวแรกมานั่งโต๊ะทันที!
+      if (freedSeatIdx !== -1 && typeof waitQueue !== 'undefined' && waitQueue.length > 0) {
+        var nextUid = waitQueue.shift();
+        if (users[nextUid] && typeof assignSeatToUser === 'function') {
+          assignSeatToUser(nextUid, freedSeatIdx);
+        }
+      }
+      if (typeof repositionWaitQueue === 'function') {
+        repositionWaitQueue();
+      }
+    }, 1500);
   }
+
 
   function showChat(uid, name, pic, text) {
     if (!users[uid]) joinRoom(uid, name, pic);
@@ -627,6 +662,116 @@
       u.busy = false;
       repositionWaitQueue();
     }
+  }
+  // 1. ฟังก์ชันสั่งให้ตัวละครเดินออกจากร้านและลบออกจากระบบ (คืนเก้าอี้ว่าง)
+  function leaveRoom(uid) {
+    var u = users[uid];
+    if (!u || u.leaving) return;
+    u.leaving = true;
+
+    if (u.danceTimer) { clearTimeout(u.danceTimer); u.danceTimer = null; }
+    if (u.danceWalkTimer) { clearTimeout(u.danceWalkTimer); u.danceWalkTimer = null; }
+
+    // คืนสถานะเก้าอี้ให้ว่าง
+    if (u.seatIdx !== -1 && seats[u.seatIdx]) {
+      seats[u.seatIdx].occupied = false;
+      u.seatIdx = -1;
+    }
+
+    // เดินออกไปที่ประตูร้านด้านล่างแล้วลบออก
+    u.el.className = 'user walk';
+    u.el.style.zIndex = 60;
+    u.el.style.left = '200px';
+    u.el.style.top = '720px';
+
+    setTimeout(function() {
+      if (u.el && u.el.parentNode) u.el.remove();
+      delete users[uid];
+      if (typeof repositionWaitQueue === 'function') repositionWaitQueue();
+    }, 1500);
+  }
+
+  // 2. (แถมให้เผื่อใช้) ฟังก์ชันยกแก้วเบียร์เดินไปชนแก้วกับเพื่อน (หรือหน้าเวทีถ้าไม่ได้แท็กใคร)
+  function cheersWithFriend(uid, targetTag) {
+    var u = users[uid];
+    if (!u || u.givingGift) return;
+
+    if (u.danceTimer) { clearTimeout(u.danceTimer); u.danceTimer = null; }
+    if (u.danceWalkTimer) { clearTimeout(u.danceWalkTimer); u.danceWalkTimer = null; }
+
+    var targetUser = null;
+    if (targetTag) {
+      var keys = Object.keys(users);
+      for (var i = 0; i < keys.length; i++) {
+        if (keys[i] === uid) continue;
+        var cand = users[keys[i]];
+        var cId = (keys[i] || '').toLowerCase();
+        var cName = (cand.name || '').toLowerCase();
+        if (cId.indexOf(targetTag) !== -1 || cName.indexOf(targetTag) !== -1) {
+          targetUser = cand;
+          break;
+        }
+      }
+    }
+
+    u.busy = true;
+    u.givingGift = true;
+
+    var oldBeer = u.el.querySelector('.beer-mug');
+    if (oldBeer) oldBeer.remove();
+    var beer1 = document.createElement('div');
+    beer1.className = 'beer-mug';
+    beer1.innerText = '🍺';
+    u.el.appendChild(beer1);
+
+    var destX, destY;
+    if (targetUser) {
+      destX = (parseFloat(targetUser.el.style.left) || 200) + 18;
+      destY = (parseFloat(targetUser.el.style.top) || 400);
+    } else {
+      destX = 140 + Math.random() * 230;
+      destY = 298;
+    }
+
+    u.el.className = 'user walk';
+    u.el.style.zIndex = 55;
+    u.el.style.left = destX + 'px';
+    u.el.style.top = destY + 'px';
+
+    var beer2 = null;
+    setTimeout(function() {
+      u.el.className = 'user';
+      if (targetUser && targetUser.el) {
+        beer2 = document.createElement('div');
+        beer2.className = 'beer-mug';
+        beer2.innerText = '🍺';
+        targetUser.el.appendChild(beer2);
+      }
+    }, 1500);
+
+    setTimeout(function() {
+      if (beer1.parentNode) beer1.remove();
+      if (beer2 && beer2.parentNode) beer2.remove();
+
+      u.el.className = 'user walk';
+      if (u.seatIdx !== -1) {
+        u.el.style.left = seats[u.seatIdx].x + 'px';
+        u.el.style.top = seats[u.seatIdx].y + 'px';
+        setTimeout(function() {
+          if (users[uid]) {
+            u.el.className = 'user sit';
+            u.el.style.zIndex = 15;
+            u.lastSitAt = Date.now();
+            u.busy = false;
+            u.givingGift = false;
+          }
+        }, 1500);
+      } else {
+        u.busy = false;
+        u.givingGift = false;
+        repositionWaitQueue();
+      }
+    }, 4500);
   }
 
 
@@ -781,11 +926,29 @@
         if (m.event === 'member') joinRoom(m.data.uniqueId, m.data.nickname, m.data.profilePictureUrl);
         if (m.event === 'chat') showChat(m.data.uniqueId, m.data.nickname, m.data.profilePictureUrl, m.data.comment);
         if (m.event === 'gift' && (m.data.giftType !== 1 || m.data.repeatEnd)) giveGift(m.data.uniqueId, m.data.nickname, m.data.profilePictureUrl, '💐');
-        if (m.event === 'roomUser' && m.data.leaveUser) leaveRoom(m.data.leaveUser.uniqueId);
+
+        // 1. กรณี TikTok ส่งแจ้งเตือนคนออกจากห้องโดยตรง ('leave')
+        if (m.event === 'leave' && m.data && m.data.uniqueId) {
+          leaveRoom(m.data.uniqueId);
+        }
+
+        // 2. ตรวจสอบจากรายชื่อคนดูปัจจุบัน ('room_users') ที่ server.js ส่งมาให้
+        if (m.event === 'room_users' && m.data) {
+          var keys = Object.keys(users);
+          // ถ้ายอดคนดูรวมเหลือ 0 -> เคลียร์ตัวละครออกทั้งหมด
+          if (m.data.viewerCount === 0) {
+            for (var i = 0; i < keys.length; i++) leaveRoom(keys[i]);
+          }
+          // ถ้ายอดคนดูไม่เกินรายชื่อที่ส่งมาครบทุกคน แต่ไม่มีชื่อยูสเซอร์คนนั้นแล้ว -> ยืนยันได้ว่ากดออกไปแล้ว
+          else if (m.data.viewerCount > 0 && m.data.activeIds && m.data.activeIds.length >= m.data.viewerCount) {
+            for (var j = 0; j < keys.length; j++) {
+              if (m.data.activeIds.indexOf(keys[j]) === -1) leaveRoom(keys[j]);
+            }
+          }
+        }
       };
     } catch(e) {}
   }
-
 
    function connectTT() {
     var u = document.getElementById('ttUser').value.trim();
