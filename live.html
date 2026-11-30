@@ -100,6 +100,46 @@
   .groove .u-svg { animation: idleGroove 0.65s infinite alternate ease-in-out; transform-origin: 21px 64px; }
   @keyframes idleGroove { from { transform: rotate(-2.5deg) translateY(0); } to { transform: rotate(2.5deg) translateY(-1.5px); } }
 
+  /* ท่าเต้นแบบที่ 1: ยกมือซ้ายโบกไปมา + โยกตัว */
+.dance-l .u-svg { animation: bodyBounce 0.6s infinite alternate ease-in-out; transform-origin: 21px 64px; }
+.dance-l .arm-l { transform-origin: 13.6px 23px; animation: waveLeftArm 0.5s infinite alternate ease-in-out; }
+.dance-l .arm-r { transform-origin: 28.4px 23px; animation: subtleSwingR 0.6s infinite alternate; }
+
+/* ท่าเต้นแบบที่ 2: ยกมือขวาโบกไปมา + โยกตัว */
+.dance-r .u-svg { animation: bodyBounce 0.6s infinite alternate ease-in-out; transform-origin: 21px 64px; }
+.dance-r .arm-r { transform-origin: 28.4px 23px; animation: waveRightArm 0.5s infinite alternate ease-in-out; }
+.dance-r .arm-l { transform-origin: 13.6px 23px; animation: subtleSwingL 0.6s infinite alternate; }
+
+/* ท่าเต้นแบบที่ 3: เต้นโยกตัว ไม่ชูมือ */
+.dance-nohand .u-svg { animation: bodyGroove 0.55s infinite alternate ease-in-out; transform-origin: 21px 64px; }
+.dance-nohand .arm-l { transform-origin: 13.6px 23px; animation: subtleSwingL 0.55s infinite alternate; }
+.dance-nohand .arm-r { transform-origin: 28.4px 23px; animation: subtleSwingR 0.55s infinite alternate; }
+
+@keyframes waveLeftArm {
+  0% { transform: rotate(125deg); }
+  100% { transform: rotate(160deg); }
+}
+@keyframes waveRightArm {
+  0% { transform: rotate(-125deg); }
+  100% { transform: rotate(-160deg); }
+}
+@keyframes subtleSwingL {
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(12deg); }
+}
+@keyframes subtleSwingR {
+  0% { transform: rotate(5deg); }
+  100% { transform: rotate(-12deg); }
+}
+@keyframes bodyBounce {
+  0% { transform: translateY(0px) rotate(-2.5deg); }
+  100% { transform: translateY(-2.5px) rotate(2.5deg); }
+}
+@keyframes bodyGroove {
+  0% { transform: translateX(-1.5px) translateY(0px) rotate(-3deg); }
+  100% { transform: translateX(1.5px) translateY(-2px) rotate(3deg); }
+}
+
   .dance-f .u-svg { animation: fGracefulSway 0.5s infinite alternate ease-in-out; transform-origin: 21px 64px; }
   .dance-f .arm-l { transform-origin: 15px 23px; animation: fSoftArmL 0.5s infinite alternate ease-in-out; }
   .dance-f .arm-r { transform-origin: 27px 23px; animation: fSoftArmR 0.5s infinite alternate ease-in-out; }
@@ -376,9 +416,8 @@
         '<rect x="19.5" y="18" width="3" height="4.5" fill="#ecc9a8"/>' + outfitSVG + faceContent +
         '<path d="M14.8,9.5 C15.2,4 26.8,4 27.2,9.5 C25,6.2 21,6.2 19,8.8 C17.5,6.8 15.8,7.8 14.8,9.5 Z" fill="' + hairC + '"/></svg>';
     } else {
-      // ส่วนของตัวละครผู้ชาย (คงเดิม)
+      // ส่วนของตัวละครผู้ชาย (ปรับรูปหน้าหล่อ คิ้ว ตา จมูก ปาก คมชัด)
       var mHairC = hairColors[Math.floor(Math.random() * hairColors.length)];
-      var faceUrl = pic || ('https://dicebear.com' + uid + '&backgroundColor=f5cba7');
       var shC = mShirts[Math.floor(Math.random() * mShirts.length)];
       var ptC = mPants[Math.floor(Math.random() * mPants.length)];
       var bootC = mBoots[Math.floor(Math.random() * mBoots.length)];
@@ -388,7 +427,10 @@
         ? '<path d="M14.2,22 Q21,20.5 27.8,22 L26.5,40.5 L15.5,40.5 Z" fill="' + shC + '"/><path d="M18.5,21.5 L21,25 L23.5,21.5" fill="none" stroke="#fff" stroke-width="1"/>'
         : '<path d="M14.2,22 Q21,20.5 27.8,22 L26.5,40.5 L15.5,40.5 Z" fill="' + shC + '"/><rect x="19.2" y="21.5" width="3.6" height="19" fill="#f8fafc"/>';
 
-      return '<svg class="u-svg" viewBox="0 0 42 68"><defs><clipPath id="' + clipId + '"><path d="' + slenderFacePath + '"/></clipPath></defs>' +
+      // โครงหน้าผู้ชายหล่อเรียว V-Shape (x กลางอยู่ที่ 21)
+      var handsomeFace = 'M15.2,9.5 C15.2,5.5 26.8,5.5 26.8,9.5 L26.4,14.2 C26.1,16.8 23.2,18.8 21,19.1 C18.8,18.8 15.9,16.8 15.6,14.2 Z';
+
+      return '<svg class="u-svg" viewBox="0 0 42 68">' +
         '<ellipse class="shadow-oval" cx="21" cy="65.5" rx="9.2" ry="2.2" fill="rgba(0,0,0,0.5)"/>' +
         '<g class="legs-group">' +
           '<g class="limb-l"><rect x="16.2" y="40" width="4" height="21" rx="1.2" fill="' + ptC + '"/><path d="M16,60.5 L20.2,60.5 L20.2,64.8 L15.2,64.8 L15.5,63 Z" fill="' + bootC + '"/></g>' +
@@ -397,9 +439,28 @@
         '<g class="arm-l"><rect x="12" y="22" width="3.2" height="16" rx="1.5" fill="#f5cba7"/><rect x="12" y="22" width="3.2" height="7" rx="1" fill="' + shC + '"/></g>' +
         '<g class="arm-r"><rect x="26.8" y="22" width="3.2" height="16" rx="1.5" fill="#f5cba7"/><rect x="26.8" y="22" width="3.2" height="7" rx="1" fill="' + shC + '"/></g>' +
         '<rect x="19.2" y="18" width="3.6" height="4.5" fill="#e5b890"/>' + mOutfit +
-        '<path d="' + slenderFacePath + '" fill="#f5cba7" stroke="#38bdf8" stroke-width="0.85"/>' +
-        '<image href="' + faceUrl + '" x="14.5" y="4" width="13" height="15" clip-path="url(#' + clipId + ')" preserveAspectRatio="xMidYMid slice"/>' +
-        '<path d="M14.8,9.2 C15.2,3.5 26.8,3.5 27.2,9.2 C25,6.2 17,6.2 14.8,9.2 Z" fill="' + mHairC + '"/></svg>';
+        // ใบหูซ้าย-ขวา
+        '<ellipse cx="15" cy="12.5" rx="0.9" ry="1.6" fill="#eab68c"/>' +
+        '<ellipse cx="27" cy="12.5" rx="0.9" ry="1.6" fill="#eab68c"/>' +
+        // โครงหน้า
+        '<path d="' + handsomeFace + '" fill="#f8d3b0" stroke="#d99b6c" stroke-width="0.5"/>' +
+        // คิ้วเข้มทรงหล่อ
+        '<path d="M16.8,10.6 Q18.3,10.1 19.7,10.8" fill="none" stroke="' + mHairC + '" stroke-width="0.85" stroke-linecap="round"/>' +
+        '<path d="M25.2,10.6 Q23.7,10.1 22.3,10.8" fill="none" stroke="' + mHairC + '" stroke-width="0.85" stroke-linecap="round"/>' +
+        // ดวงตาคมพร้อมประกายตา
+        '<ellipse cx="18.3" cy="12.1" rx="1.15" ry="0.85" fill="#ffffff"/>' +
+        '<circle cx="18.35" cy="12.1" r="0.7" fill="#1e293b"/>' +
+        '<circle cx="18.15" cy="11.9" r="0.22" fill="#ffffff"/>' +
+        '<ellipse cx="23.7" cy="12.1" rx="1.15" ry="0.85" fill="#ffffff"/>' +
+        '<circle cx="23.65" cy="12.1" r="0.7" fill="#1e293b"/>' +
+        '<circle cx="23.45" cy="11.9" r="0.22" fill="#ffffff"/>' +
+        // สันจมูก
+        '<path d="M21,11.8 L20.7,14.2 L21.4,14.4" fill="none" stroke="#c68658" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+        // ปากยิ้มมีเสน่ห์
+        '<path d="M19.3,16.1 Q21,17.1 22.7,16.1" fill="none" stroke="#b85d52" stroke-width="0.75" stroke-linecap="round"/>' +
+        // ทรงผมเซ็ตหล่อมีปอยผมด้านหน้า
+        '<path d="M14.7,10.5 C14.4,4.5 27.6,4.5 27.3,10.5 C26.8,7.8 25.2,7.2 23.5,8.5 C22.2,6.8 20.5,7.2 19.2,9.1 C17.8,7.5 15.6,8.0 14.7,10.5 Z" fill="' + mHairC + '"/>' +
+        '</svg>';
     }
   }
 
