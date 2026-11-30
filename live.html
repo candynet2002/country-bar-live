@@ -91,10 +91,11 @@
   height: 98px !important;
   margin-left: -10px;
   margin-top: -30px;
-  z-index: 35 !important;   /* <-- เพิ่มบรรทัดนี้ ดันตัวละครขึ้นมาอยู่เหนือโต๊ะและเก้าอี้ทั้งหมด */
+  z-index: 35;   /* <-- เอา !important ออก เพื่อให้ระบบเรียงเลเยอร์หน้า-หลังทำงานได้ */
   transition: left 1.5s linear, top 1.5s linear;
   pointer-events: none;
 }
+
 .u-svg {
   width: 61px !important;
   height: 98px !important;
@@ -1016,6 +1017,19 @@
   function simLeave() { var s = Object.keys(users).filter(function(id){ return users[id].status === 'seated' && !users[id].busy; }); if (s.length) leaveRoom(s[Math.floor(Math.random()*s.length)]); }
   function toggleSinger() { var s = document.getElementById('singer'); s.style.opacity = s.style.opacity === '0' ? '1' : '0'; }
   for (var j = 0; j < 8; j++) setTimeout(addMock, j * 220);
+  // ระบบจัดเรียงลำดับชั้น (Y-Sorting) อัตโนมัติ:
+  // คนที่อยู่ด้านล่างจอ (ใกล้ตัวเรา) จะมี z-index สูงกว่าคนที่อยู่ใกล้เวทีเสมอ (และอยู่เหนือโต๊ะเก้าอี้ทั้งหมด)
+  setInterval(function() {
+    var keys = Object.keys(users);
+    for (var i = 0; i < keys.length; i++) {
+      var u = users[keys[i]];
+      if (!u || !u.el) continue;
+      // อ่านตำแหน่งแนวตั้งปัจจุบัน (ยิ่งอยู่ล่าง ค่า top ยิ่งมาก -> zIndex ยิ่งสูง)
+      var currentTop = parseFloat(u.el.style.top) || 300;
+      u.el.style.zIndex = Math.round(30 + (currentTop / 10));
+    }
+  }, 200);
+
 </script>
 </body>
 </html>
