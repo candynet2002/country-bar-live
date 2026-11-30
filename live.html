@@ -522,69 +522,124 @@
     setTimeout(function() { if (bubble.parentNode) bubble.remove(); }, 5000);
   }
 
+  // 1. ฟังก์ชันเต้น (เต้นครบ 3 นาที แล้วเดินกลับมานั่งโต๊ะ + เริ่มนับเวลา 3 นาทีรอบใหม่)
   function triggerStageDance(uid) {
-    var u = users[uid]; if (!u || u.busy || u.status !== 'seated') return;
-    u.busy = true; u.hasDanced = true;
+    var u = users[uid]; 
+    if (!u || u.busy || u.status !== 'seated') return;
+    u.busy = true; 
 
-    // สุ่ม 50/50: true = ลุกขึ้นเต้นข้างโต๊ะตัวเอง | false = เดินออกไปเต้นหน้าเวที
+    if (u.danceTimer) clearTimeout(u.danceTimer);
+    if (u.danceWalkTimer) clearTimeout(u.danceWalkTimer);
+
     var danceAtTable = Math.random() < 0.5;
 
     if (danceAtTable) {
       // --- แบบที่ 1: ลุกขึ้นยืนเต้นข้างเก้าอี้/โต๊ะของตัวเอง ---
       u.el.style.zIndex = 30;
-      // ขยับตัวออกจากเก้าอี้เล็กน้อยให้ดูเหมือนยืนขึ้นข้างโต๊ะ
       u.el.style.top = (seats[u.seatIdx].y - 6) + 'px';
       u.el.className = 'user ' + (u.isFemale ? 'dance-f' : 'dance-m');
 
-      // เต้นครบ 3 นาที (180,000 ms) แล้วนั่งลงที่เดิม
-      setTimeout(function() {
-        if (!users[uid]) return;
+      u.danceTimer = setTimeout(function() {
+        if (!users[uid] || u.givingGift) return;
         u.el.style.top = seats[u.seatIdx].y + 'px';
         u.el.className = 'user sit';
         u.el.style.zIndex = 15;
+        u.lastSitAt = Date.now(); // บันทึกเวลาที่กลับมานั่ง เพื่อนับอีก 3 นาที
         u.busy = false;
       }, 180000);
 
     } else {
       // --- แบบที่ 2: เดินออกไปเต้นหน้าเวที ---
-      u.el.className = 'user walk'; u.el.style.zIndex = 55;
-      u.el.style.left = (120 + Math.random() * 270) + 'px'; u.el.style.top = '300px';
-      setTimeout(function() { if (users[uid]) u.el.className = 'user ' + (u.isFemale ? 'dance-f' : 'dance-m'); }, 1500);
-      setTimeout(function() {
-        if (!users[uid]) return;
-        u.el.className = 'user walk'; u.el.style.left = seats[u.seatIdx].x + 'px'; u.el.style.top = seats[u.seatIdx].y + 'px';
-        setTimeout(function() { if (users[uid]) { u.el.className = 'user sit'; u.el.style.zIndex = 15; u.busy = false; } }, 1500);
+      u.el.className = 'user walk'; 
+      u.el.style.zIndex = 55;
+      u.el.style.left = (120 + Math.random() * 270) + 'px'; 
+      u.el.style.top = '300px';
+
+      u.danceWalkTimer = setTimeout(function() { 
+        if (users[uid] && !u.givingGift) {
+          u.el.className = 'user ' + (u.isFemale ? 'dance-f' : 'dance-m'); 
+        }
+      }, 1500);
+
+      u.danceTimer = setTimeout(function() {
+        if (!users[uid] || u.givingGift) return;
+        u.el.className = 'user walk'; 
+        u.el.style.left = seats[u.seatIdx].x + 'px'; 
+        u.el.style.top = seats[u.seatIdx].y + 'px';
+        setTimeout(function() { 
+          if (users[uid] && !u.givingGift) { 
+            u.el.className = 'user sit'; 
+            u.el.style.zIndex = 15; 
+            u.lastSitAt = Date.now(); // บันทึกเวลาที่กลับมานั่ง เพื่อนับอีก 3 นาที
+            u.busy = false; 
+          } 
+        }, 1500);
       }, 180000);
     }
   }
 
-
+  // 2. ตัวเช็กเวลา: ใครนั่งครบ 3 นาที (180,000 ms) จะลุกขึ้นมาเต้นวนซ้ำได้เรื่อยๆ
   setInterval(function() {
     var now = Date.now(), keys = Object.keys(users);
     for (var i = 0; i < keys.length; i++) {
       var u = users[keys[i]];
-      if (u.status === 'seated' && !u.busy && !u.hasDanced && (now - u.joinedAt >= 180000)) triggerStageDance(keys[i]);
+      var sitTime = u.lastSitAt || u.joinedAt; // เช็กจากเวลาที่กลับมานั่งล่าสุด (หรือเวลาเข้าห้องครั้งแรก)
+      if (u.status === 'seated' && !u.busy && (now - sitTime >= 180000)) {
+        triggerStageDance(keys[i]);
+      }
     }
   }, 10000);
 
+  // 3. ฟังก์ชันส่งของขวัญ (ส่งได้ทันทีแม้กำลังเต้น + ส่งเสร็จกลับไปนั่งโต๊ะเดิมและเริ่มนับเวลาใหม่)
   function giveGift(uid, name, pic, icon) {
     if (!users[uid]) joinRoom(uid, name, pic);
-    var u = users[uid]; if (!u || u.busy) return;
+    var u = users[uid]; 
+    if (!u || u.givingGift) return; 
+
+    if (u.danceTimer) { clearTimeout(u.danceTimer); u.danceTimer = null; }
+    if (u.danceWalkTimer) { clearTimeout(u.danceWalkTimer); u.danceWalkTimer = null; }
+
     u.busy = true;
-    var g = document.createElement('div'); g.className = 'gift'; g.innerText = icon || '🌹';
-    u.el.appendChild(g); u.el.className = 'user walk'; u.el.style.zIndex = 50;
-    u.el.style.left = (140 + Math.random() * 230) + 'px'; u.el.style.top = '298px';
-    setTimeout(function() { u.el.className = 'user'; }, 1500);
+    u.givingGift = true;
+
+    var oldGift = u.el.querySelector('.gift');
+    if (oldGift) oldGift.remove();
+
+    var g = document.createElement('div'); 
+    g.className = 'gift'; 
+    g.innerText = icon || '🌹';
+    u.el.appendChild(g); 
+
+    u.el.className = 'user walk'; 
+    u.el.style.zIndex = 50;
+    u.el.style.left = (140 + Math.random() * 230) + 'px'; 
+    u.el.style.top = '298px';
+
+    setTimeout(function() { 
+      u.el.className = 'user'; 
+    }, 1500);
+
     setTimeout(function() {
-      g.remove(); u.el.className = 'user walk';
+      g.remove(); 
+      u.el.className = 'user walk';
       if (u.seatIdx !== -1) {
-        u.el.style.left = seats[u.seatIdx].x + 'px'; u.el.style.top = seats[u.seatIdx].y + 'px';
-        setTimeout(function() { u.el.className = 'user sit'; u.el.style.zIndex = 15; u.busy = false; }, 1500);
+        u.el.style.left = seats[u.seatIdx].x + 'px'; 
+        u.el.style.top = seats[u.seatIdx].y + 'px';
+        setTimeout(function() { 
+          u.el.className = 'user sit'; 
+          u.el.style.zIndex = 15; 
+          u.lastSitAt = Date.now(); // บันทึกเวลาที่กลับมานั่ง เพื่อนับอีก 3 นาที
+          u.busy = false; 
+          u.givingGift = false;
+        }, 1500);
       } else {
-        u.busy = false; repositionWaitQueue();
+        u.busy = false; 
+        u.givingGift = false;
+        repositionWaitQueue();
       }
     }, 4500);
   }
+
 //-- ==================== [จบ ท่อนที่ 5/6] ==================== -->
 
 
