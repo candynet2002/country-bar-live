@@ -198,7 +198,12 @@
   <button onclick="simChat()" style="background:#0284c7;">💬 จำลองพิมพ์แชต</button>
   <button onclick="sendGift()" style="background:#db2777;">🎁 ส่งของขวัญหน้าเวที</button>
   <button onclick="simDance()" style="background:#7c3aed;">💃 ทดสอบเต้นหน้าเวที</button>
-<!-- ตัวอย่างปุ่มทดสอบคำสั่งแชต (วางเพิ่มในแถบปุ่มควบคุมของ live.html ได้เลย) -->
+  <!-- ปุ่มทดสอบชนแก้ว 2 รูปแบบ -->
+  <button onclick="var k=Object.keys(users); if(k.length>=2){ showChat(k[0], users[k[0]].name, '', '@' + users[k[1]].name + ' ชนแก้ว'); } else { alert('กดเพิ่มคนเข้าห้องอย่างน้อย 2 คนก่อนครับ'); }">🍻 เทสชนแก้วกับเพื่อน</button>
+
+  <button onclick="var k=Object.keys(users); if(k.length>=1){ showChat(k[0], users[k[0]].name, '', 'ชนแก้ว'); } else { alert('กดเพิ่มคนเข้าห้องอย่างน้อย 1 คนก่อนครับ'); }">🍺 เทสชนแก้วหน้าเวที</button>
+
+  <!-- ตัวอย่างปุ่มทดสอบคำสั่งแชต (วางเพิ่มในแถบปุ่มควบคุมของ live.html ได้เลย) -->
   <button onclick="var k=Object.keys(users); if(k.length) showChat(k[0], users[k[0]].name, '', 'เต้น');">💃 เทสแชต: เต้น</button>
   <button onclick="var k=Object.keys(users); if(k.length) showChat(k[0], users[k[0]].name, '', 'นั่ง');">🪑 เทสแชต: นั่ง</button>
   <button onclick="simLeave()" style="background:#dc2626;">🚪 สุ่มคนลุกออก</button>
