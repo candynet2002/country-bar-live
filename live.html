@@ -84,22 +84,22 @@
 
 /* ==================== [ท่อนที่ 2/6 : ลักษณะตัวละคร แอนิเมชัน และเมนู] ==================== */
 /* ขยายขนาดตัวละครลูกค้าให้ใหญ่สมส่วนใกล้เคียงกับนักร้องหน้าเวที (76x122px) */
+/* บังคับให้เลเยอร์ของลูกค้า (.user) อยู่เหนือโต๊ะและเก้าอี้เสมอ */
 .user {
   position: absolute;
   width: 61px !important;
   height: 98px !important;
-  margin-left: -10px;        /* จัดกึ่งกลางให้ตรงเก้าอี้เดิม */
-  margin-top: -30px;         /* ปรับฐานเท้าให้เหยียบพื้นตรงจุดเดิม */
+  margin-left: -10px;
+  margin-top: -30px;
+  z-index: 35 !important;   /* <-- เพิ่มบรรทัดนี้ ดันตัวละครขึ้นมาอยู่เหนือโต๊ะและเก้าอี้ทั้งหมด */
   transition: left 1.5s linear, top 1.5s linear;
   pointer-events: none;
 }
-
 .u-svg {
   width: 61px !important;
   height: 98px !important;
   overflow: visible;
 }
-
 /* ปรับตำแหน่งป้ายชื่อบนหัวให้ลอยพอดีกับศีรษะใหม่ */
 .u-name {
   top: -18px !important;
