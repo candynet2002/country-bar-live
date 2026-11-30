@@ -91,7 +91,29 @@ function startTikTokConnection(username) {
             broadcast('gift', { ...user, giftType: data.giftType, repeatEnd: data.repeatEnd });
         }
     });
-}
+
+    // 1. ดักจับกรณี TikTok ส่งสัญญาณแจ้งเตือนคนออกจากห้องโดยตรง (ถ้ามี)
+    tiktok.on(WebcastEvent.SOCIAL, data => {
+        if (data && (data.displayType === 'pm_mt_msg_viewer_leave' || data.action === 'leave')) {
+            const user = extractUser(data);
+            broadcast('leave', user);
+        }
+    });
+
+    // 2. เช็กจากข้อมูลจำนวนคนดูและรายชื่อผู้ออนไลน์ปัจจุบันจาก TikTok
+    tiktok.on(WebcastEvent.ROOM_USER, data => {
+        if (!data) return;
+        const viewerCount = typeof data.viewerCount === 'number' ? data.viewerCount : -1;
+        const activeIds = Array.isArray(data.ranksList)
+            ? data.ranksList.map(r => extractUser(r).uniqueId)
+            : [];
+
+        broadcast('room_users', {
+            viewerCount: viewerCount,
+            activeIds: activeIds
+        });
+    });
+    }
 
 wss.on('connection', (ws) => {
     clients.push(ws);
