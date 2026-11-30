@@ -110,14 +110,15 @@
 /* ปรับกล่องข้อความแชตให้ลอยอยู่เหนือศีรษะและอยู่ชั้นบนสุดเสมอไม่โดนคนบัง */
 .chat-bubble {
   position: absolute;
-  bottom: 118px !important;   /* ดันขึ้นไปลอยเหนือป้ายชื่อบนศีรษะ */
+  bottom: 118px !important;
   top: auto !important;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 999 !important;    /* บังคับให้อยู่ชั้นบนสุด เหนือตัวละครทุกคนในร้าน */
+  z-index: 999 !important;
   white-space: nowrap;
   pointer-events: none;
 }
+
 
   .walk .limb-l { transform-origin: 21px 36px; animation: legF 0.28s infinite alternate; }
   .walk .limb-r { transform-origin: 21px 36px; animation: legB 0.28s infinite alternate; }
