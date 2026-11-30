@@ -650,15 +650,21 @@
       stopDanceAndSit(uid);
     }
 
-    // 3. คำสั่ง ชนแก้ว (แท็กชื่อ @เพื่อน ชนแก้ว หรือพิมพ์ ชนแก้ว เฉยๆ)
+    // 3. คำสั่ง ชนแก้ว (รองรับทั้ง @ชื่อเพื่อน ชนแก้ว และพิมพ์ ชนแก้ว เฉยๆ)
     if (cmd.indexOf('ชนแก้ว') !== -1 || cmd.indexOf('cheers') !== -1) {
-      var match = rawText.match(/@([^\s]+)/);
-      var targetTag = match ? match.toLowerCase() : '';
+      var targetTag = '';
+      var atIndex = rawText.indexOf('@');
+      if (atIndex !== -1) {
+        // ตัดข้อความหลัง @ จนถึงช่องว่างแรก เพื่อดึงชื่อเพื่อน
+        var afterAt = rawText.substring(atIndex + 1).trim();
+        targetTag = afterAt.split(' ').shift().toLowerCase();
+      }
       setTimeout(function() {
         cheersWithFriend(uid, targetTag);
       }, 500);
     }
   }
+
 
   // ฟังก์ชันสั่งให้หยุดเต้นและเดินกลับไปนั่งที่โต๊ะเดิมทันที
   function stopDanceAndSit(uid) {
