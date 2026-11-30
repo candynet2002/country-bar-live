@@ -592,20 +592,24 @@
     if (u.danceTimer) clearTimeout(u.danceTimer);
     if (u.danceWalkTimer) clearTimeout(u.danceWalkTimer);
 
+    // สุ่มท่าเต้น 3 แบบ: ยกมือซ้าย (dance-l), ยกมือขวา (dance-r), ไม่ยกมือ (dance-nohand)
+    var danceMoves = ['dance-l', 'dance-r', 'dance-nohand'];
+    var randomDance = danceMoves[Math.floor(Math.random() * danceMoves.length)];
+
     var danceAtTable = Math.random() < 0.5;
 
     if (danceAtTable) {
       // --- แบบที่ 1: ลุกขึ้นยืนเต้นข้างเก้าอี้/โต๊ะของตัวเอง ---
       u.el.style.zIndex = 30;
       u.el.style.top = (seats[u.seatIdx].y - 6) + 'px';
-      u.el.className = 'user ' + (u.isFemale ? 'dance-f' : 'dance-m');
+      u.el.className = 'user ' + randomDance; // <-- ใช้ท่าเต้นที่สุ่มได้
 
       u.danceTimer = setTimeout(function() {
         if (!users[uid] || u.givingGift) return;
         u.el.style.top = seats[u.seatIdx].y + 'px';
         u.el.className = 'user sit';
         u.el.style.zIndex = 15;
-        u.lastSitAt = Date.now(); // บันทึกเวลาที่กลับมานั่ง เพื่อนับอีก 3 นาที
+        u.lastSitAt = Date.now();
         u.busy = false;
       }, 180000);
 
@@ -618,7 +622,7 @@
 
       u.danceWalkTimer = setTimeout(function() { 
         if (users[uid] && !u.givingGift) {
-          u.el.className = 'user ' + (u.isFemale ? 'dance-f' : 'dance-m'); 
+          u.el.className = 'user ' + randomDance; // <-- ใช้ท่าเต้นที่สุ่มได้
         }
       }, 1500);
 
@@ -631,13 +635,14 @@
           if (users[uid] && !u.givingGift) { 
             u.el.className = 'user sit'; 
             u.el.style.zIndex = 15; 
-            u.lastSitAt = Date.now(); // บันทึกเวลาที่กลับมานั่ง เพื่อนับอีก 3 นาที
+            u.lastSitAt = Date.now();
             u.busy = false; 
           } 
         }, 1500);
       }, 180000);
     }
   }
+
 
   // 2. ตัวเช็กเวลา: ใครนั่งครบ 3 นาที (180,000 ms) จะลุกขึ้นมาเต้นวนซ้ำได้เรื่อยๆ
   setInterval(function() {
