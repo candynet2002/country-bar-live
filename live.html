@@ -83,9 +83,25 @@
 
 
 /* ==================== [ท่อนที่ 2/6 : ลักษณะตัวละคร แอนิเมชัน และเมนู] ==================== */
-  .user { position: absolute; width: 38px; height: 64px; transition: left 1.5s linear, top 1.5s linear; z-index: 15; pointer-events: none; }
-  .u-name { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 8.5px; background: rgba(0,0,0,0.85); color: #fef08a; padding: 1px 5px; border-radius: 5px; white-space: nowrap; }
-  .u-svg { width: 38px; height: 64px; overflow: visible; }
+  .user {
+  position: absolute;
+  width: 56px !important;   /* เดิมประมาณ 42px -> ขยายใหญ่ขึ้น */
+  height: 90px !important;  /* เดิมประมาณ 68px -> ขยายสูงขึ้น */
+  margin-left: -7px;        /* จัดกึ่งกลางให้ตรงเก้าอี้เดิมไม่เบี้ยว */
+  margin-top: -18px;        /* ปรับฐานเท้าให้เหยียบพื้นตรงจุดเดิม */
+  transition: left 1.5s linear, top 1.5s linear;
+  pointer-events: none;
+}
+ /* ปรับตำแหน่งป้ายชื่อบนหัวให้ลอยพอดีกับศีรษะใหม่ */
+.u-name {
+  top: -18px !important;
+  font-size: 11px !important;
+}
+ .u-svg {
+  width: 56px !important;
+  height: 90px !important;
+  overflow: visible;
+}
   .chat-bubble { position: absolute; bottom: 74px; left: 50%; transform: translateX(-50%); background: #fff; color: #18181b; font-size: 10px; font-weight: bold; padding: 3px 7px; border-radius: 9px; border: 1.5px solid #f59e0b; white-space: nowrap; max-width: 135px; overflow: hidden; text-overflow: ellipsis; z-index: 60; }
 
   .walk .limb-l { transform-origin: 21px 36px; animation: legF 0.28s infinite alternate; }
@@ -169,13 +185,13 @@
   #panel { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.88); padding: 10px; border-radius: 8px; border: 1px solid #666; z-index: 99; width: 205px; font-size: 11.5px; max-height: 95vh; overflow-y: auto; }
   button { display: block; width: 100%; margin-top: 4px; padding: 5px; background: #b45309; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11.5px; }
   .divider { border-top: 1px solid #444; margin: 6px 0; }
-/* ปรับตำแหน่งแก้วเบียร์ให้อยู่ระดับมือด้านขวาของตัวละคร */
+/* ปรับตำแหน่งแก้วเบียร์ให้อยู่ระดับมือใหม่พอดี */
 .beer-mug {
   position: absolute;
-  bottom: 34px !important;
+  bottom: 46px !important;
   top: auto !important;
-  left: 26px !important;
-  font-size: 16px;
+  left: 36px !important;
+  font-size: 20px !important;
   z-index: 60;
   animation: clinkBeer 0.45s infinite alternate ease-in-out;
   pointer-events: none;
