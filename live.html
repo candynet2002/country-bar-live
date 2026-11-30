@@ -107,10 +107,16 @@
   font-size: 11px !important;
 }
 
-/* ปรับตำแหน่งกล่องข้อความแชตให้ลอยเหนือป้ายชื่อไม่บังหน้า */
+/* ปรับกล่องข้อความแชตให้ลอยอยู่เหนือศีรษะและอยู่ชั้นบนสุดเสมอไม่โดนคนบัง */
 .chat-bubble {
-  bottom: 116px !important;
+  position: absolute;
+  bottom: 118px !important;   /* ดันขึ้นไปลอยเหนือป้ายชื่อบนศีรษะ */
   top: auto !important;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999 !important;    /* บังคับให้อยู่ชั้นบนสุด เหนือตัวละครทุกคนในร้าน */
+  white-space: nowrap;
+  pointer-events: none;
 }
 
   .walk .limb-l { transform-origin: 21px 36px; animation: legF 0.28s infinite alternate; }
@@ -658,6 +664,8 @@
     var old = u.el.querySelector('.chat-bubble'); if (old) old.remove();
     var bubble = document.createElement('div'); bubble.className = 'chat-bubble'; bubble.innerText = text;
     u.el.appendChild(bubble);
+    // ยกเลเยอร์ของคนพูดขึ้นมาอยู่เหนือทุกคนชั่วคราว 5 วินาทีขณะแสดงข้อความแชต
+    u.el.style.zIndex = 500;
     setTimeout(function() { if (bubble.parentNode) bubble.remove(); }, 5000);
 
     var rawText = (text || '').trim();
@@ -1024,6 +1032,7 @@
     for (var i = 0; i < keys.length; i++) {
       var u = users[keys[i]];
       if (!u || !u.el) continue;
+      if (u.el.querySelector('.chat-bubble')) continue; // ถ้ามีข้อความแชตลอยอยู่ ให้ข้ามไปก่อน ไม่ลดเลเยอร์ลง
       // อ่านตำแหน่งแนวตั้งปัจจุบัน (ยิ่งอยู่ล่าง ค่า top ยิ่งมาก -> zIndex ยิ่งสูง)
       var currentTop = parseFloat(u.el.style.top) || 300;
       u.el.style.zIndex = Math.round(30 + (currentTop / 10));
