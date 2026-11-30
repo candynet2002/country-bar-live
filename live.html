@@ -215,11 +215,11 @@
   <button onclick="simChat()" style="background:#0284c7;">💬 จำลองพิมพ์แชต</button>
   <button onclick="sendGift()" style="background:#db2777;">🎁 ส่งของขวัญหน้าเวที</button>
   <button onclick="simDance()" style="background:#7c3aed;">💃 ทดสอบเต้นหน้าเวที</button>
-<!-- ปุ่มที่ 1: ทดสอบชนแก้วกับเพื่อน (เดินไปหาเพื่อนที่โต๊ะแล้วยกแก้วชนกัน) -->
-  <button onclick="var k=Object.keys(users).filter(function(id){return !users[id].givingGift;}); if(k.length>=2){ var u1=k[0], u2=k[1]; showChat(u1, users[u1].name, '', '@' + (users[u2].name || u2) + ' ชนแก้ว'); } else { alert('กดเพิ่มคนเข้าห้องอย่างน้อย 2 คนก่อนครับ'); }">🍻 เทสชนแก้วกับเพื่อน</button>
+<!-- ปุ่มที่ 1: ทดสอบชนแก้วกับเพื่อน (เลือกคนที่ 1 เดินไปชนแก้วกับคนที่ 2) -->
+<button onclick="var k=Object.keys(users).filter(function(id){return !users[id].givingGift;}); if(k.length>=2){ var u1=k[0], u2=k[1]; showChat(u1, users[u1].name, '', '@' + (users[u2].name || u2) + ' ชนแก้ว'); } else { alert('กดเพิ่มคนเข้าห้องอย่างน้อย 2 คนก่อนครับ'); }">🍻 เทสชนแก้วกับเพื่อน</button>
 
-<!-- ปุ่มที่ 2: ทดสอบชนแก้วหน้าเวที (ไม่แท็กเพื่อน หรือหาเพื่อนไม่เจอ -> เดินไปชนหน้าเวที) -->
-  <button onclick="var k=Object.keys(users).filter(function(id){return !users[id].givingGift;}); if(k.length>=1){ var u1=k[0]; showChat(u1, users[u1].name, '', 'ชนแก้ว'); } else { alert('กดเพิ่มคนเข้าห้องอย่างน้อย 1 คนก่อนครับ'); }">🍺 เทสชนแก้วหน้าเวที</button>
+<!-- ปุ่มที่ 2: ทดสอบชนแก้วหน้าเวที (ไม่แท็กเพื่อน -> เดินไปชนหน้าเวที) -->
+<button onclick="var k=Object.keys(users).filter(function(id){return !users[id].givingGift;}); if(k.length>=1){ var u1=k[0]; showChat(u1, users[u1].name, '', 'ชนแก้ว'); } else { alert('กดเพิ่มคนเข้าห้องอย่างน้อย 1 คนก่อนครับ'); }">🍺 เทสชนแก้วหน้าเวที</button>
 
   <!-- ตัวอย่างปุ่มทดสอบคำสั่งแชต (วางเพิ่มในแถบปุ่มควบคุมของ live.html ได้เลย) -->
   <button onclick="var k=Object.keys(users); if(k.length) showChat(k[0], users[k[0]].name, '', 'เต้น');">💃 เทสแชต: เต้น</button>
