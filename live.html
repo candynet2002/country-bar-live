@@ -619,16 +619,26 @@
   }
 
 
-  function connectTT() {
+   function connectTT() {
     var u = document.getElementById('ttUser').value.trim();
     if (!u) return alert('กรุณาพิมพ์ Username TikTok ก่อนครับ');
     localStorage.setItem('cowboy_tt_user', u);
+
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ action: 'connect', username: u }));
     } else {
-      alert('กรุณารันคำสั่ง node server.js ในหน้าต่างสีดำก่อนครับ');
+      // สั่งเชื่อมต่อ WebSocket ใหม่ทันที แล้วค่อยส่งคำสั่งเชื่อมต่อ TikTok
+      initWS();
+      setTimeout(function() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ action: 'connect', username: u }));
+        } else {
+          alert('กำลังปลุกเซิร์ฟเวอร์ Render กรุณารอสัก 10 วินาทีแล้วกดเชื่อมต่ออีกครั้งครับ');
+        }
+      }, 2000);
     }
   }
+
   initWS();
 
   var n = 1;
