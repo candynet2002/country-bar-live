@@ -169,6 +169,23 @@
   #panel { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.88); padding: 10px; border-radius: 8px; border: 1px solid #666; z-index: 99; width: 205px; font-size: 11.5px; max-height: 95vh; overflow-y: auto; }
   button { display: block; width: 100%; margin-top: 4px; padding: 5px; background: #b45309; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11.5px; }
   .divider { border-top: 1px solid #444; margin: 6px 0; }
+/* ปรับตำแหน่งแก้วเบียร์ให้อยู่ระดับมือด้านขวาของตัวละคร */
+.beer-mug {
+  position: absolute;
+  bottom: 34px !important;
+  top: auto !important;
+  left: 26px !important;
+  font-size: 16px;
+  z-index: 60;
+  animation: clinkBeer 0.45s infinite alternate ease-in-out;
+  pointer-events: none;
+}
+
+@keyframes clinkBeer {
+  0% { transform: rotate(-10deg) scale(1); }
+  100% { transform: rotate(25deg) scale(1.2); }
+}
+
 </style>
 </head>
 
@@ -200,9 +217,7 @@
   <button onclick="simDance()" style="background:#7c3aed;">💃 ทดสอบเต้นหน้าเวที</button>
   <!-- ปุ่มทดสอบชนแก้ว 2 รูปแบบ -->
   <button onclick="var k=Object.keys(users); if(k.length>=2){ showChat(k[0], users[k[0]].name, '', '@' + users[k[1]].name + ' ชนแก้ว'); } else { alert('กดเพิ่มคนเข้าห้องอย่างน้อย 2 คนก่อนครับ'); }">🍻 เทสชนแก้วกับเพื่อน</button>
-
   <button onclick="var k=Object.keys(users); if(k.length>=1){ showChat(k[0], users[k[0]].name, '', 'ชนแก้ว'); } else { alert('กดเพิ่มคนเข้าห้องอย่างน้อย 1 คนก่อนครับ'); }">🍺 เทสชนแก้วหน้าเวที</button>
-
   <!-- ตัวอย่างปุ่มทดสอบคำสั่งแชต (วางเพิ่มในแถบปุ่มควบคุมของ live.html ได้เลย) -->
   <button onclick="var k=Object.keys(users); if(k.length) showChat(k[0], users[k[0]].name, '', 'เต้น');">💃 เทสแชต: เต้น</button>
   <button onclick="var k=Object.keys(users); if(k.length) showChat(k[0], users[k[0]].name, '', 'นั่ง');">🪑 เทสแชต: นั่ง</button>
@@ -752,6 +767,123 @@
       }
     }, 4500);
   }
+    // ฟังก์ชันเต้น (สุ่ม 3 ท่าเต้น: ยกมือซ้าย / ยกมือขวา / ไม่ยกมือ)
+  function triggerStageDance(uid) {
+    var u = users[uid]; 
+    if (!u || u.busy || u.status !== 'seated') return;
+    u.busy = true; 
+
+    if (u.danceTimer) clearTimeout(u.danceTimer);
+    if (u.danceWalkTimer) clearTimeout(u.danceWalkTimer);
+
+    var danceMoves = ['dance-l', 'dance-r', 'dance-nohand'];
+    var randomDance = danceMoves[Math.floor(Math.random() * danceMoves.length)];
+    var danceAtTable = Math.random() < 0.5;
+
+    if (danceAtTable) {
+      u.el.style.zIndex = 30;
+      u.el.style.top = (seats[u.seatIdx].y - 6) + 'px';
+      u.el.className = 'user ' + randomDance;
+
+      u.danceTimer = setTimeout(function() {
+        if (!users[uid] || u.givingGift) return;
+        u.el.style.top = seats[u.seatIdx].y + 'px';
+        u.el.className = 'user sit';
+        u.el.style.zIndex = 15;
+        u.lastSitAt = Date.now();
+        u.busy = false;
+      }, 180000);
+    } else {
+      u.el.className = 'user walk'; 
+      u.el.style.zIndex = 55;
+      u.el.style.left = (120 + Math.random() * 270) + 'px'; 
+      u.el.style.top = '300px';
+
+      u.danceWalkTimer = setTimeout(function() { 
+        if (users[uid] && !u.givingGift) {
+          u.el.className = 'user ' + randomDance; 
+        }
+      }, 1500);
+
+      u.danceTimer = setTimeout(function() {
+        if (!users[uid] || u.givingGift) return;
+        u.el.className = 'user walk'; 
+        u.el.style.left = seats[u.seatIdx].x + 'px'; 
+        u.el.style.top = seats[u.seatIdx].y + 'px';
+        setTimeout(function() { 
+          if (users[uid] && !u.givingGift) { 
+            u.el.className = 'user sit'; 
+            u.el.style.zIndex = 15; 
+            u.lastSitAt = Date.now();
+            u.busy = false; 
+          } 
+        }, 1500);
+      }, 180000);
+    }
+  }
+
+  // ตัวเช็กเวลาให้ลุกขึ้นเต้นทุกๆ 3 นาทีวนซ้ำ
+  setInterval(function() {
+    var now = Date.now(), keys = Object.keys(users);
+    for (var i = 0; i < keys.length; i++) {
+      var u = users[keys[i]];
+      var sitTime = u.lastSitAt || u.joinedAt;
+      if (u.status === 'seated' && !u.busy && (now - sitTime >= 180000)) {
+        triggerStageDance(keys[i]);
+      }
+    }
+  }, 10000);
+
+  // ฟังก์ชันส่งของขวัญหน้าเวที (ส่งได้ทันทีแม้กำลังเต้นอยู่)
+  function giveGift(uid, name, pic, icon) {
+    if (!users[uid]) joinRoom(uid, name, pic);
+    var u = users[uid]; 
+    if (!u || u.givingGift) return; 
+
+    if (u.danceTimer) { clearTimeout(u.danceTimer); u.danceTimer = null; }
+    if (u.danceWalkTimer) { clearTimeout(u.danceWalkTimer); u.danceWalkTimer = null; }
+
+    u.busy = true;
+    u.givingGift = true;
+
+    var oldGift = u.el.querySelector('.gift');
+    if (oldGift) oldGift.remove();
+
+    var g = document.createElement('div'); 
+    g.className = 'gift'; 
+    g.innerText = icon || '🌹';
+    u.el.appendChild(g); 
+
+    u.el.className = 'user walk'; 
+    u.el.style.zIndex = 50;
+    u.el.style.left = (140 + Math.random() * 230) + 'px'; 
+    u.el.style.top = '298px';
+
+    setTimeout(function() { 
+      u.el.className = 'user'; 
+    }, 1500);
+
+    setTimeout(function() {
+      g.remove(); 
+      u.el.className = 'user walk';
+      if (u.seatIdx !== -1) {
+        u.el.style.left = seats[u.seatIdx].x + 'px'; 
+        u.el.style.top = seats[u.seatIdx].y + 'px';
+        setTimeout(function() { 
+          u.el.className = 'user sit'; 
+          u.el.style.zIndex = 15; 
+          u.lastSitAt = Date.now();
+          u.busy = false; 
+          u.givingGift = false;
+        }, 1500);
+      } else {
+        u.busy = false; 
+        u.givingGift = false;
+        repositionWaitQueue();
+      }
+    }, 4500);
+  }
+
 
 //-- ==================== [จบ ท่อนที่ 5/6] ==================== -->
 
