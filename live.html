@@ -563,7 +563,7 @@
     var now = Date.now(), keys = Object.keys(users);
     for (var i = 0; i < keys.length; i++) {
       var u = users[keys[i]];
-      if (u.status === 'seated' && !u.busy && !u.hasDanced && (now - u.joinedAt >= 600000)) triggerStageDance(keys[i]);
+      if (u.status === 'seated' && !u.busy && !u.hasDanced && (now - u.joinedAt >= 180000)) triggerStageDance(keys[i]);
     }
   }, 10000);
 
