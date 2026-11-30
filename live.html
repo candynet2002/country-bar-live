@@ -581,7 +581,51 @@
     var bubble = document.createElement('div'); bubble.className = 'chat-bubble'; bubble.innerText = text;
     u.el.appendChild(bubble);
     setTimeout(function() { if (bubble.parentNode) bubble.remove(); }, 5000);
+
+    // --- ตรวจจับคำสั่ง เต้น / หยุดเต้น จากข้อความแชต ---
+    var cmd = (text || '').trim().toLowerCase();
+
+    // 1. คำสั่งลุกขึ้นเต้น (พิมพ์ "เต้น" หรือ "dance")
+    if (cmd === 'เต้น' || cmd === 'dance' || cmd.indexOf('เต้น') !== -1 || cmd.indexOf('dance') !== -1) {
+      if (cmd.indexOf('หยุด') === -1) {
+        setTimeout(function() {
+          triggerStageDance(uid);
+        }, 500);
+      }
+    }
+
+    // 2. คำสั่งหยุดเต้น / กลับไปนั่ง (พิมพ์ "นั่ง", "sit" หรือ "หยุด")
+    if (cmd === 'นั่ง' || cmd === 'sit' || cmd === 'หยุด' || cmd.indexOf('นั่ง') !== -1 || cmd.indexOf('sit') !== -1 || cmd.indexOf('หยุด') !== -1) {
+      stopDanceAndSit(uid);
+    }
   }
+
+  // ฟังก์ชันสั่งให้หยุดเต้นและเดินกลับไปนั่งที่โต๊ะเดิมทันที
+  function stopDanceAndSit(uid) {
+    var u = users[uid];
+    if (!u || !u.busy || u.givingGift) return;
+
+    if (u.danceTimer) { clearTimeout(u.danceTimer); u.danceTimer = null; }
+    if (u.danceWalkTimer) { clearTimeout(u.danceWalkTimer); u.danceWalkTimer = null; }
+
+    if (u.seatIdx !== -1) {
+      u.el.className = 'user walk';
+      u.el.style.left = seats[u.seatIdx].x + 'px';
+      u.el.style.top = seats[u.seatIdx].y + 'px';
+      setTimeout(function() {
+        if (users[uid] && !u.givingGift) {
+          u.el.className = 'user sit';
+          u.el.style.zIndex = 15;
+          u.lastSitAt = Date.now();
+          u.busy = false;
+        }
+      }, 1500);
+    } else {
+      u.busy = false;
+      repositionWaitQueue();
+    }
+  }
+
 
   // 1. ฟังก์ชันเต้น (เต้นครบ 3 นาที แล้วเดินกลับมานั่งโต๊ะ + เริ่มนับเวลา 3 นาทีรอบใหม่)
   function triggerStageDance(uid) {
