@@ -243,6 +243,51 @@
   box-sizing: border-box !important;
 }
 
+/* บังคับให้ภาพพื้นหลังเวทีขยายเต็มกรอบ #stage พอดีเพื่อให้พิกัดจอ LCD ตรงเป๊ะ */
+#stage {
+  background-size: 100% 100% !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+
+/* จัดตำแหน่งและขนาดจอ LCD ให้วางพอดีกับช่องสีขาวในภาพเวที */
+#stage-lcd-screen {
+  position: absolute;
+  top: 21.8%;        /* ขอบบนชนใต้คานไม้ด้านบนพอดี */
+  left: 18.5%;       /* ขอบซ้ายชนเสาไม้ด้านซ้ายพอดี */
+  width: 63.0%;      /* ความกว้างชนเสาไม้ด้านขวาพอดี */
+  height: 45.2%;     /* ความสูงชนขอบคานไม้ด้านล่างพอดี */
+  
+  background-color: #000;
+  border-radius: 2px;
+  /* ใส่เงาขอบด้านในเล็กน้อยให้ดูเหมือนจอฝังลึกเข้าไปในกรอบไม้ */
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  z-index: 1;        /* อยู่ทับภาพพื้นหลังเวที แต่ไม่บังป้ายร้านและตัวละคร */
+  display: block;
+}
+
+#stage-live-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* กลับด้านภาพซ้าย-ขวาสำหรับกล้องหน้า */
+}
+/* ลบเส้นขอบสีแดงรอบฉากหลังเวทีออกทั้งหมด */
+#stage {
+  border: none !important;
+  outline: none !important;
+}
+/* ย้ายป้ายลงมากลางจอสีขาว โดยยังคงสไตล์กรอบป้ายและปุ่มเปิด/ปิดเดิมไว้ทั้งหมด */
+/* คืนตำแหน่งป้ายกลับไปไว้จุดสูงบนคานไม้เหมือนเดิม */
+#bar-sign {
+  top: 8% !important;             /* ย้ายกลับขึ้นไปอยู่บริเวณคานไม้ด้านบน */
+  left: 50% !important;           /* จัดกึ่งกลางแนวนอน */
+  transform: translateX(-50%) !important;
+  white-space: nowrap;            /* ป้องกันข้อความ WANNA GARDEN RESORT ตัดขึ้นบรรทัดใหม่ */
+  z-index: 3;
+}
+
 </style>
 </head>
 
@@ -264,6 +309,9 @@
   <input type="file" id="floorFile" accept="image/*" style="display:none;" onchange="changeBg(this, 'app')">
   <button onclick="document.getElementById('stageFile').click()" style="background:#059669;">🖼️ เลือกภาพฉากเวทีเอง</button>
   <button onclick="document.getElementById('floorFile').click()" style="background:#0d9488;">🪵 เลือกภาพพื้นร้านเอง</button>
+  <button type="button" id="btn-toggle-cam" onclick="toggleStageCamera()">📹 เปิด/ปิด กล้องสดบนเวที</button>
+  <button type="button" id="btn-switch-cam" onclick="switchStageCamera()">🔄 สลับกล้องหน้า/หลัง</button>
+
   <button onclick="toggleSign()" style="background:#64748b;">🏷️ ซ่อน/แสดง ป้าย Country Bar</button>
   
   <div class="divider"></div>
@@ -305,8 +353,13 @@
   <div class="hay" style="bottom: 20px; right: 22px;"></div>
 
   <div id="stage">
+<!-- จอ LCD กล้องสดบนเวที -->
+    <div id="stage-lcd-screen">
+    <video id="stage-live-video" autoplay playsinline muted></video>
+    </div>
+
     <div class="beam"></div><div class="bulbs"></div>
-    <div id="bar-sign" class="bar-sign">COUNTRY BAR</div>
+    <div id="bar-sign" class="bar-sign">Wanna Garden Resort</div>
     <div class="light l1"></div><div class="light l2"></div>
     <div class="light r1"></div><div class="light r2"></div>
     <div id="singer">
@@ -1076,6 +1129,58 @@
       u.el.style.zIndex = Math.round(30 + (currentTop / 10));
     }
   }, 200);
+  let stageCamStream = null;
+  let isFrontCam = true;
+  let isStageCamActive = true;
+
+  async function initStageCamera() {
+    const video = document.getElementById('stage-live-video');
+    if (stageCamStream) {
+      stageCamStream.getTracks().forEach(track => track.stop());
+    }
+
+    try {
+      stageCamStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: isFrontCam ? 'user' : 'environment',
+          width: { ideal: 854 },
+          height: { ideal: 480 }
+        },
+        audio: false // ปิดเสียงไมค์จากเบราว์เซอร์เพื่อใช้เสียงจากมิกเซอร์โดยตรง
+      });
+      video.srcObject = stageCamStream;
+      video.style.transform = isFrontCam ? 'scaleX(-1)' : 'scaleX(1)';
+    } catch (err) {
+      console.warn("ยังไม่ได้เปิดสิทธิ์กล้อง:", err);
+    }
+  }
+
+  // เปิด/ปิด จอ LCD กล้องสด (ถ้าปิด จะกลับไปเห็นภาพฉากเวทีที่คุณอัปโหลดไว้)
+  function toggleStageCamera() {
+    const lcd = document.getElementById('stage-lcd-screen');
+    isStageCamActive = !isStageCamActive;
+
+    if (isStageCamActive) {
+      lcd.style.display = 'block';
+      initStageCamera();
+    } else {
+      lcd.style.display = 'none';
+      if (stageCamStream) {
+        stageCamStream.getTracks().forEach(track => track.stop());
+      }
+    }
+  }
+
+  // สลับกล้องหน้า / กล้องหลัง
+  function switchStageCamera() {
+    isFrontCam = !isFrontCam;
+    if (isStageCamActive) {
+      initStageCamera();
+    }
+  }
+
+  // เริ่มเปิดกล้องอัตโนมัติเมื่อโหลดหน้าเว็บ
+  window.addEventListener('load', initStageCamera);
 
 </script>
 </body>
