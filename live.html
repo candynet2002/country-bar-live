@@ -201,22 +201,35 @@
   #panel { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.88); padding: 10px; border-radius: 8px; border: 1px solid #666; z-index: 99; width: 205px; font-size: 11.5px; max-height: 95vh; overflow-y: auto; }
   button { display: block; width: 100%; margin-top: 4px; padding: 5px; background: #b45309; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11.5px; }
   .divider { border-top: 1px solid #444; margin: 6px 0; }
-/* ปรับตำแหน่งแก้วเบียร์ให้อยู่ระดับมือใหม่พอดี */
+/* ท่าทางแขนขวา: ยกแขนขวาขึ้นมาจับแก้วเบียร์และขยับชนแก้ว */
+.cheers-pose .arm-r {
+  transform-origin: 28.4px 23px;
+  animation: raiseBeerArm 0.45s infinite alternate ease-in-out;
+}
+
+@keyframes raiseBeerArm {
+  0% { transform: rotate(-68deg); }
+  100% { transform: rotate(-88deg); }
+}
+
+/* ปรับตำแหน่งแก้วเบียร์ให้ประกบติดกับปลายมือขวาพอดี */
 .beer-mug {
   position: absolute;
-  bottom: 50px !important;
+  bottom: 56px !important;
   top: auto !important;
-  left: 38px !important;
-  font-size: 20px !important;
+  left: 44px !important;
+  font-size: 18px !important;
   z-index: 60;
+  transform-origin: bottom left;
   animation: clinkBeer 0.45s infinite alternate ease-in-out;
   pointer-events: none;
 }
 
 @keyframes clinkBeer {
-  0% { transform: rotate(-10deg) scale(1); }
-  100% { transform: rotate(25deg) scale(1.2); }
+  0% { transform: translate(0px, 0px) rotate(-10deg); }
+  100% { transform: translate(-2px, -4px) rotate(18deg); }
 }
+
 
 </style>
 </head>
