@@ -743,7 +743,7 @@
     }
   }
 
-  // ฟังก์ชันยกแก้วเบียร์เดินไปชนแก้วกับเพื่อน (หรือหน้าเวทีถ้าไม่ได้แท็กใคร)
+  // ฟังก์ชันยกแก้วเบียร์เดินไปชนแก้วกับเพื่อน (พร้อมท่ายกแขนขวาจับแก้วเบียร์)
   function cheersWithFriend(uid, targetTag) {
     var u = users[uid];
     if (!u || u.givingGift) return;
@@ -785,25 +785,32 @@
       destY = 298;
     }
 
-    u.el.className = 'user walk';
+    // 1. ตอนเริ่มเดินถือแก้วเบียร์ -> ให้ยกแขนขวาจับแก้วพร้อมเดิน
+    u.el.className = 'user walk cheers-pose';
     u.el.style.zIndex = 55;
     u.el.style.left = destX + 'px';
     u.el.style.top = destY + 'px';
 
+    // 2. เมื่อเดินถึงตัวเพื่อน (1.5 วินาที) -> ให้ทั้งคู่ยกมือขวาจับแก้วชนกัน
     var beer2 = null;
     setTimeout(function() {
-      u.el.className = 'user';
+      u.el.className = 'user cheers-pose';
       if (targetUser && targetUser.el) {
         beer2 = document.createElement('div');
         beer2.className = 'beer-mug';
         beer2.innerText = '🍺';
         targetUser.el.appendChild(beer2);
+        targetUser.el.classList.add('cheers-pose');
       }
     }, 1500);
 
+    // 3. ชนแก้วเสร็จ (4.5 วินาที) -> วางแก้วลง แล้วเดินกลับโต๊ะ
     setTimeout(function() {
       if (beer1.parentNode) beer1.remove();
       if (beer2 && beer2.parentNode) beer2.remove();
+      if (targetUser && targetUser.el) {
+        targetUser.el.classList.remove('cheers-pose');
+      }
 
       u.el.className = 'user walk';
       if (u.seatIdx !== -1) {
@@ -825,6 +832,7 @@
       }
     }, 4500);
   }
+
     // ฟังก์ชันทดสอบชนแก้วกับเพื่อน และ ชนแก้วหน้าเวที
   function simCheersFriend() {
     var k = Object.keys(users).filter(function(id) { return !users[id].givingGift; });
