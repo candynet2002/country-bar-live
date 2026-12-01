@@ -229,8 +229,19 @@
   0% { transform: translate(0px, 0px) rotate(-10deg); }
   100% { transform: translate(-2px, -3px) rotate(12deg); }
 }
-
-
+/* บังคับให้กล่องเมนูควบคุมเริ่มต้นที่ระดับขอบบนของเวที (22%) และไม่เลยขอบจอมือถือ */
+#controlPanel, .control-panel, .controls {
+  position: fixed !important;
+  top: 22% !important;          /* ตำแหน่งตรงกับขอบบนของเวทีพอดี */
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 90vw !important;       /* กว้าง 90% ของจอมือถือ ไม่ล้นซ้าย-ขวา */
+  max-width: 420px !important;
+  max-height: 55vh !important;  /* สูงไม่เกิน 55% ของจอ เพื่อไม่ให้เลยขอบล่าง */
+  overflow-y: auto !important;  /* หากปุ่มเยอะ สามารถใช้นิ้วเลื่อนขึ้น-ลงในกล่องเมนูได้ */
+  z-index: 9998 !important;
+  box-sizing: border-box !important;
+}
 
 </style>
 </head>
